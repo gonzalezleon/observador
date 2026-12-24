@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://d3d6x456skak8"]
+
+[ext_resource type="Script" uid="uid://b6h1j22bjgfbp" path="res://scripts/npc.gd" id="1_nh2m4"]
+[ext_resource type="Script" uid="uid://dmsv1vxmhp0du" path="res://scripts/npcNeeds.gd" id="2_abqhh"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sgp6g"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rkhd4"]
+albedo_color = Color(0, 0, 1, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1149648519]
+script = ExtResource("1_nh2m4")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1784909149]
+mesh = SubResource("CapsuleMesh_sgp6g")
+surface_material_override/0 = SubResource("StandardMaterial3D_rkhd4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=807052556]
+shape = SubResource("CapsuleShape3D_o5qli")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=2048573905]
+target_desired_distance = 0.5
+
+[node name="Needs" type="Node" parent="." unique_id=304071263]
+script = ExtResource("2_abqhh")
+
+[node name="HungerLabel" type="Label3D" parent="." unique_id=791292166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3206862, 0)
+billboard = 1
