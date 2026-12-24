@@ -34,4 +34,4 @@ func _physics_process(delta: float) -> void:
 		var target_angle := atan2(-direction.x, -direction.z)
 		model.rotation.y = lerp_angle(model.rotation.y, target_angle, rotation_speed * delta)
 
-		move_and_slide()
+	move_and_slide()
