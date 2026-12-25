@@ -4,10 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://d3d6x456skak8" path="res://scenes/npc.tscn" id="2_0wfyh"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_sugp2"]
-vertices = PackedVector3Array(-1.25, 0.75, -5.25, 0.25, 0.75, -5.75, 0.25, 0.75, -24.25, -24.25, 0.75, -24.25, -24.25, 0.75, -3.25, -1.25, 0.75, -3.25, 1.5, 0.75, -5.25, 24.25, 0.75, -4, 24.25, 0.75, -24.25, 1.5, 0.75, -3.75, 16, 0.75, 8.75, 16.5, 0.75, 10, 24.25, 0.75, 10, 1.5, 0.75, 5, 14.5, 0.75, 8.75, -24.25, 0.75, 3.5, -1.25, 0.75, 3.5, 0, 0.75, 24.25, 0, 0.75, 20.5, -1.25, 0.75, 20, -24.25, 0.75, 24.25, -1.25, 0.75, 18.25, 0, 0.75, 17.75, 0, 0.75, 6, -1.25, 0.75, 5.5, 13.75, 0.75, 9.5, 0.5, 0.75, 6, 0.75, 0.75, 17.75, 14.5, 0.75, 11.5, 13.75, 0.75, 11, 16.5, 0.75, 10.75, 15.75, 0.75, 11.5, 15, 0.75, 24.25, 24.25, 0.75, 24.25, 15, 0.75, 11.5, 1.5, 0.75, 20, 1.5, 0.75, 18.25)
-polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 0, 4), PackedInt32Array(0, 5, 4), PackedInt32Array(1, 2, 6), PackedInt32Array(6, 2, 8), PackedInt32Array(6, 8, 7), PackedInt32Array(7, 9, 6), PackedInt32Array(12, 11, 10), PackedInt32Array(10, 14, 13), PackedInt32Array(12, 10, 7), PackedInt32Array(7, 10, 13), PackedInt32Array(7, 13, 9), PackedInt32Array(4, 5, 15), PackedInt32Array(15, 5, 16), PackedInt32Array(18, 17, 19), PackedInt32Array(19, 17, 20), PackedInt32Array(22, 21, 23), PackedInt32Array(23, 21, 24), PackedInt32Array(24, 21, 15), PackedInt32Array(15, 21, 20), PackedInt32Array(21, 19, 20), PackedInt32Array(15, 16, 24), PackedInt32Array(14, 25, 13), PackedInt32Array(13, 25, 26), PackedInt32Array(23, 26, 22), PackedInt32Array(22, 26, 27), PackedInt32Array(27, 26, 29), PackedInt32Array(27, 29, 28), PackedInt32Array(26, 25, 29), PackedInt32Array(30, 11, 12), PackedInt32Array(30, 12, 31), PackedInt32Array(31, 12, 33), PackedInt32Array(31, 33, 32), PackedInt32Array(32, 34, 31), PackedInt32Array(18, 35, 17), PackedInt32Array(17, 35, 32), PackedInt32Array(34, 32, 28), PackedInt32Array(28, 32, 36), PackedInt32Array(36, 32, 35), PackedInt32Array(28, 36, 27)]
+vertices = PackedVector3Array(-0.75, 0.75, -6, 0.25, 0.75, -6, 0.25, 0.75, -24, -1.5, 0.75, -5.25, -24, 0.75, -24, -24, 0.75, -3.25, -1.5, 0.75, -3.25, 1, 0.75, -6, 1.75, 0.75, -5.25, 24, 0.75, -4, 24, 0.75, -24, 1.75, 0.75, -3.75, 16.75, 0.75, 9.25, 16.75, 0.75, 10, 24, 0.75, 10, 16, 0.75, 8.5, 1.75, 0.75, 5, 14.5, 0.75, 8.5, -24, 0.75, 3.5, -1.5, 0.75, 3.5, 0, 0.75, 24, 0, 0.75, 20.75, -0.75, 0.75, 20.75, -1.5, 0.75, 20, -24, 0.75, 24, -0.75, 0.75, 17.5, 0, 0.75, 17.5, 0, 0.75, 6.25, -0.75, 0.75, 6.25, -1.5, 0.75, 5.5, -1.5, 0.75, 18.25, 13.5, 0.75, 9.5, 0.5, 0.75, 6.25, 0.75, 0.75, 17.5, 14.5, 0.75, 11.75, 13.5, 0.75, 11, 16.75, 0.75, 10.75, 15.75, 0.75, 11.75, 15, 0.75, 24, 24, 0.75, 24, 15, 0.75, 11.75, 1, 0.75, 20.75, 1.75, 0.75, 20, 1.75, 0.75, 18.25)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(0, 3, 2), PackedInt32Array(2, 3, 4), PackedInt32Array(4, 3, 5), PackedInt32Array(3, 6, 5), PackedInt32Array(7, 1, 2), PackedInt32Array(7, 2, 8), PackedInt32Array(8, 2, 10), PackedInt32Array(8, 10, 9), PackedInt32Array(9, 11, 8), PackedInt32Array(14, 13, 12), PackedInt32Array(14, 12, 15), PackedInt32Array(15, 17, 16), PackedInt32Array(14, 15, 9), PackedInt32Array(9, 15, 16), PackedInt32Array(9, 16, 11), PackedInt32Array(5, 6, 18), PackedInt32Array(18, 6, 19), PackedInt32Array(22, 21, 20), PackedInt32Array(22, 20, 23), PackedInt32Array(23, 20, 24), PackedInt32Array(28, 27, 25), PackedInt32Array(25, 27, 26), PackedInt32Array(18, 19, 29), PackedInt32Array(25, 30, 28), PackedInt32Array(28, 30, 29), PackedInt32Array(29, 30, 18), PackedInt32Array(18, 30, 24), PackedInt32Array(30, 23, 24), PackedInt32Array(17, 31, 16), PackedInt32Array(16, 31, 32), PackedInt32Array(27, 32, 26), PackedInt32Array(26, 32, 33), PackedInt32Array(33, 32, 35), PackedInt32Array(33, 35, 34), PackedInt32Array(32, 31, 35), PackedInt32Array(36, 13, 14), PackedInt32Array(36, 14, 37), PackedInt32Array(37, 14, 39), PackedInt32Array(37, 39, 38), PackedInt32Array(38, 40, 37), PackedInt32Array(20, 21, 41), PackedInt32Array(41, 42, 20), PackedInt32Array(20, 42, 38), PackedInt32Array(40, 38, 34), PackedInt32Array(34, 38, 43), PackedInt32Array(43, 38, 42), PackedInt32Array(43, 33, 34)]
 agent_height = 2.0
-agent_radius = 0.7
+agent_radius = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_sgp6g"]
 size = Vector3(50, 0.5, 50)
@@ -41,7 +41,17 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.768599, 1.25, 18.242434)
 
 [node name="NPC" parent="." unique_id=485957505 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.519782, 5.420938, -4.662403)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.519782, 5.420938, -7.3928137)
+destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
+
+[node name="NPC2" parent="." unique_id=1149648519 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.873792, 5.420938, -0.014346123)
+movement_speed = 5.0
+destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
+
+[node name="NPC3" parent="." unique_id=825267358 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.401321, 5.420938, -8.008055)
+movement_speed = 1.0
 destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1211424994]

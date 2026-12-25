@@ -1,5 +1,6 @@
 extends CharacterBody3D
 # El NPC recorre una lista de destinos y, si tiene una necesidad, va a satisfacerla.
+# Mientras camina, esquiva a los otros NPCs.
 
 @export var movement_speed: float = 3.0
 @export var gravity: float = 20.0
@@ -18,6 +19,12 @@ var current_need: Need = null
 @onready var needs: Node = $Needs
 
 func _ready() -> void:
+	# Activamos la evasión: el agente corrige nuestra velocidad para no chocar.
+	navigation_agent.avoidance_enabled = true
+	navigation_agent.max_speed = movement_speed
+	# Cuando termina de calcular la velocidad corregida, llama a esta función.
+	navigation_agent.velocity_computed.connect(_on_velocity_computed)
+
 	# Esperamos un frame para que el mapa de navegación esté listo.
 	await get_tree().physics_frame
 	go_to_current_destination()
@@ -50,11 +57,10 @@ func _physics_process(delta: float) -> void:
 		if urgent_need != null:
 			go_to_need(urgent_need)
 
-	if navigation_agent.is_navigation_finished():
-		# Llegamos: nos frenamos.
-		velocity.x = 0.0
-		velocity.z = 0.0
+	# Velocidad que queremos tener (cero si ya llegamos).
+	var desired_velocity: Vector3 = Vector3.ZERO
 
+	if navigation_agent.is_navigation_finished():
 		if current_need != null:
 			# Está frente al objeto: se queda hasta saciarse.
 			current_need.recover(delta)
@@ -65,6 +71,9 @@ func _physics_process(delta: float) -> void:
 			# Pasamos al siguiente destino; al llegar al final, volvemos al primero.
 			current_destination_index = (current_destination_index + 1) % destinations.size()
 			go_to_current_destination()
+
+		# Quieto tiene más prioridad: los que caminan son los que lo rodean.
+		navigation_agent.avoidance_priority = 1.0
 	else:
 		# El agente nos dice cuál es el próximo punto del camino.
 		var next_position: Vector3 = navigation_agent.get_next_path_position()
@@ -72,9 +81,17 @@ func _physics_process(delta: float) -> void:
 		# Dirección hacia ese punto, ignorando la altura.
 		var direction: Vector3 = next_position - global_position
 		direction.y = 0.0
-		direction = direction.normalized()
+		desired_velocity = direction.normalized() * movement_speed
+		navigation_agent.avoidance_priority = 0.5
 
-		velocity.x = direction.x * movement_speed
-		velocity.z = direction.z * movement_speed
+	# Le pasamos la velocidad deseada al agente para que la corrija.
+	navigation_agent.velocity = desired_velocity
 
+func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	# Si ya llegamos, no dejamos que la evasión nos corra del lugar.
+	if navigation_agent.is_navigation_finished():
+		safe_velocity = Vector3.ZERO
+
+	velocity.x = safe_velocity.x
+	velocity.z = safe_velocity.z
 	move_and_slide()
