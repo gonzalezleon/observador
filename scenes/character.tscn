@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://xoemmq87p3j4"]
 
 [ext_resource type="Script" uid="uid://bidfdgqaih2vd" path="res://scripts/playerMovement.gd" id="1_agfs1"]
+[ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/needs.tscn" id="2_lrhn5"]
 [ext_resource type="Script" uid="uid://bnkxtc0yc2sm0" path="res://scripts/cameraPivot.gd" id="2_rkhd4"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_rkhd4"]
@@ -35,6 +36,12 @@ surface_material_override/0 = SubResource("StandardMaterial3D_rkhd4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Body" unique_id=807052556]
 shape = SubResource("CapsuleShape3D_o5qli")
+
+[node name="Needs" parent="Body" unique_id=1689569775 instance=ExtResource("2_lrhn5")]
+
+[node name="NeedsLabel" type="Label3D" parent="Body" unique_id=1751185088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+billboard = 1
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=2131427947 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0)

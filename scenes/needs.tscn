@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bkpuis1ke1u6n"]
+
+[ext_resource type="Script" uid="uid://dmsv1vxmhp0du" path="res://scripts/npcNeeds.gd" id="1_m0bbr"]
+[ext_resource type="Script" uid="uid://cyxfvd0586a3j" path="res://scripts/need.gd" id="2_enurp"]
+
+[node name="Needs" type="Node" unique_id=1689569775]
+script = ExtResource("1_m0bbr")
+
+[node name="Hunger" type="Node" parent="." unique_id=298988451]
+script = ExtResource("2_enurp")
+
+[node name="Sleep" type="Node" parent="." unique_id=399826044]
+script = ExtResource("2_enurp")
+display_name = "Sueño"
+threshold = 80.0
+target_group = "sleep"
