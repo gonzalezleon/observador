@@ -14,3 +14,5 @@ script = ExtResource("2_enurp")
 display_name = "Sueño"
 threshold = 80.0
 target_group = "sleep"
+going_text = "Yendo a dormir"
+using_text = "Durmiendo"

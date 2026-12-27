@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcData" format=3 uid="uid://dxgt0dgtst2m4"]
+
+[ext_resource type="Script" uid="uid://befwj8pgadpb5" path="res://scripts/npcData.gd" id="1_1wty7"]
+
+[resource]
+script = ExtResource("1_1wty7")
+display_name = "Beto"
+movement_speed = 1.7
+height_scale = 0.95
+color = Color(0.99763304, 0.44434088, 0.307895, 1)
+hunger_per_second = 4.0
+walk_weight = 2.0
+rest_weight = 3.0
+metadata/_custom_type_script = "uid://befwj8pgadpb5"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NpcData" format=3 uid="uid://bewuuq23n3uuf"]
+
+[ext_resource type="Script" uid="uid://befwj8pgadpb5" path="res://scripts/npcData.gd" id="1_n8k06"]
+
+[resource]
+script = ExtResource("1_n8k06")
+display_name = "Lola"
+movement_speed = 1.5
+height_scale = 1.1
+color = Color(0, 1, 1, 1)
+sleep_per_second = 4.0
+rest_weight = 5.0
+metadata/_custom_type_script = "uid://befwj8pgadpb5"

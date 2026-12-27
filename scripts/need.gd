@@ -12,6 +12,9 @@ extends Node
 @export var threshold: float = 60.0
 # Grupo del objeto que la satisface
 @export var target_group: String = "food"
+# Textos que se muestran mientras va y mientras la satisface
+@export var going_text: String = "Yendo a comer"
+@export var using_text: String = "Comiendo"
 
 # 0 = satisfecho, 100 = máximo
 var value: float = 0.0

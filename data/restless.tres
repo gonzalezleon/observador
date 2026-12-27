@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NpcData" format=3 uid="uid://cqr4u3wnqq5lu"]
+
+[ext_resource type="Script" uid="uid://befwj8pgadpb5" path="res://scripts/npcData.gd" id="1_80jqv"]
+
+[resource]
+script = ExtResource("1_80jqv")
+display_name = "Tito"
+movement_speed = 4.0
+height_scale = 1.5
+color = Color(0.6030779, 0.9183952, 0.6289176, 1)
+sleep_per_second = 1.0
+walk_weight = 6.0
+rest_weight = 0.5
+look_weight = 3.0
+metadata/_custom_type_script = "uid://befwj8pgadpb5"
