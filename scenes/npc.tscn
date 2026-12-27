@@ -6,7 +6,7 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1149648519]
+[node name="NPC" type="CharacterBody3D" unique_id=1149648519]
 script = ExtResource("1_nh2m4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=807052556]

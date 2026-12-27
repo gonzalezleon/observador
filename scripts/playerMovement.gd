@@ -13,8 +13,10 @@ extends CharacterBody3D
 var current_need: Need = null
 
 @onready var camera_pivot: Node3D = $"../CameraPivot"
-@onready var model: Node3D = $Modelo
+@onready var model: Node3D = $Human
 @onready var needs: Node = $Needs
+# Avisa a los NPCs dónde está el jugador para que lo esquiven
+@onready var navigation_obstacle: NavigationObstacle3D = $NavigationObstacle3D
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Al apretar E (una vez), intenta usar el objeto que esté cerca.
@@ -74,3 +76,6 @@ func _physics_process(delta: float) -> void:
 			current_need = null
 
 	move_and_slide()
+
+	# Informa la velocidad para que los NPCs anticipen hacia dónde va el jugador.
+	navigation_obstacle.velocity = velocity

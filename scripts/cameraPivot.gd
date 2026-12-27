@@ -11,7 +11,7 @@ extends Node3D
 
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 # Modelo del jugador, para ocultarlo en primera persona
-@onready var player_model: Node3D = $"../Body/Modelo"
+@onready var player_model: Node3D = $"../Body/Human"
 
 var is_first_person: bool = false
 

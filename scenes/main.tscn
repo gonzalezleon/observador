@@ -42,16 +42,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.768599, 1.25, 18.242434)
 
 [node name="NPC" parent="." unique_id=485957505 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.519782, 5.420938, -7.3928137)
+movement_speed = 2.0
 destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
 
 [node name="NPC2" parent="." unique_id=1149648519 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.873792, 5.420938, -0.014346123)
-movement_speed = 5.0
+movement_speed = 2.3
 destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
 
 [node name="NPC3" parent="." unique_id=825267358 node_paths=PackedStringArray("destinations") instance=ExtResource("2_0wfyh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.401321, 5.420938, -8.008055)
-movement_speed = 1.0
+movement_speed = 1.8
 destinations = [NodePath("../Marker3D2"), NodePath("../Marker3D")]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1211424994]
