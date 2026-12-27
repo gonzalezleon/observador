@@ -4,6 +4,8 @@ extends CharacterBody3D
 
 @export var movement_speed: float = 3.0
 @export var gravity: float = 20.0
+# Qué tan rápido gira el modelo hacia donde camina
+@export var rotation_speed: float = 12.0
 
 # Lista de destinos (Marker3D). Se llena desde el Inspector.
 @export var destinations: Array[Node3D] = []
@@ -17,6 +19,8 @@ var current_need: Need = null
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
 # Referencia al nodo que administra las necesidades.
 @onready var needs: Node = $Needs
+# Referencia al modelo que se ve.
+@onready var model: Node3D = $Human
 
 func _ready() -> void:
 	# Activamos la evasión: el agente corrige nuestra velocidad para no chocar.
@@ -95,3 +99,8 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	velocity.x = safe_velocity.x
 	velocity.z = safe_velocity.z
 	move_and_slide()
+
+	# Girar el modelo hacia donde se está moviendo.
+	if Vector2(velocity.x, velocity.z).length() > 0.1:
+		var target_angle := atan2(-velocity.x, -velocity.z)
+		model.rotation.y = lerp_angle(model.rotation.y, target_angle, rotation_speed * get_physics_process_delta_time())

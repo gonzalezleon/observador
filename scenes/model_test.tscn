@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://dmfa2cotgaeuc"]
-
-[ext_resource type="PackedScene" uid="uid://bmfj2jqn35cab" path="res://assets/characters/Superhero_Male_FullBody.gltf" id="1_56e4d"]
-
-[node name="Node3D" type="Node3D" unique_id=88335776]
-
-[node name="Superhero_Male_FullBody" parent="." unique_id=959531797 instance=ExtResource("1_56e4d")]
-
-[editable path="Superhero_Male_FullBody"]

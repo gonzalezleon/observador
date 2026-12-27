@@ -2,14 +2,16 @@ extends Node3D
 
 @export var sensitivity: float = 0.003
 @export var target: Node3D
-@export var offset: Vector3 = Vector3(0.0, 1.5, 0.0) # Altura base en el cuerpo
+@export var offset: Vector3 = Vector3(0.0, 0.5, 0.0) # Altura base en el cuerpo
 @export var shoulder_offset: Vector3 = Vector3(0.7, 0.2, 0.0) # Hombro derecho
-@export var distance: float = 3.5 # Distancia de la cámara
+@export var distance: float = 2 # Distancia de la cámara
 @export var first_person_offset: Vector3 = Vector3(0.0, 0.6, 0) # Altura de los ojos
 @export var min_pitch_deg: float = -60.0
 @export var max_pitch_deg: float = 30.0
 
 @onready var spring_arm: SpringArm3D = $SpringArm3D
+# Modelo del jugador, para ocultarlo en primera persona
+@onready var player_model: Node3D = $"../Body/Modelo"
 
 var is_first_person: bool = false
 
@@ -46,6 +48,9 @@ func _input(event: InputEvent) -> void:
 func _apply_camera_mode() -> void:
 	if not spring_arm:
 		return
+
+	# En primera persona no se dibuja el modelo propio
+	player_model.visible = not is_first_person
 
 	if is_first_person:
 		spring_arm.position = Vector3.ZERO

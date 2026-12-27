@@ -2,20 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b6h1j22bjgfbp" path="res://scripts/npc.gd" id="1_nh2m4"]
 [ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/needs.tscn" id="2_abqhh"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_sgp6g"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rkhd4"]
-albedo_color = Color(0, 0, 1, 1)
+[ext_resource type="PackedScene" uid="uid://mxoxvoirnsk0" path="res://scenes/human.tscn" id="3_rv78h"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=1149648519]
 script = ExtResource("1_nh2m4")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1784909149]
-mesh = SubResource("CapsuleMesh_sgp6g")
-surface_material_override/0 = SubResource("StandardMaterial3D_rkhd4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=807052556]
 shape = SubResource("CapsuleShape3D_o5qli")
@@ -30,3 +22,6 @@ radius = 0.7
 [node name="NeedsLabel" type="Label3D" parent="." unique_id=791292166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3206862, 0)
 billboard = 1
+
+[node name="Human" parent="." unique_id=88335776 node_paths=PackedStringArray("body") instance=ExtResource("3_rv78h")]
+body = NodePath("..")

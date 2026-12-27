@@ -2,18 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bidfdgqaih2vd" path="res://scripts/playerMovement.gd" id="1_agfs1"]
 [ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/needs.tscn" id="2_lrhn5"]
+[ext_resource type="PackedScene" uid="uid://mxoxvoirnsk0" path="res://scenes/human.tscn" id="2_my7n2"]
 [ext_resource type="Script" uid="uid://bnkxtc0yc2sm0" path="res://scripts/cameraPivot.gd" id="2_rkhd4"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_rkhd4"]
-size = Vector3(0.5, 0.2, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lrhn5"]
-albedo_color = Color(0, 0, 1, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_sgp6g"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rkhd4"]
-albedo_color = Color(1, 0, 0, 1)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]
 
@@ -24,15 +14,8 @@ script = ExtResource("1_agfs1")
 
 [node name="Modelo" type="Node3D" parent="Body" unique_id=463789026]
 
-[node name="Face" type="MeshInstance3D" parent="Body/Modelo" unique_id=1471683927]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.5)
-visible = false
-mesh = SubResource("BoxMesh_rkhd4")
-surface_material_override/0 = SubResource("StandardMaterial3D_lrhn5")
-
-[node name="Capsule" type="MeshInstance3D" parent="Body/Modelo" unique_id=1784909149]
-mesh = SubResource("CapsuleMesh_sgp6g")
-surface_material_override/0 = SubResource("StandardMaterial3D_rkhd4")
+[node name="Human" parent="Body/Modelo" unique_id=88335776 node_paths=PackedStringArray("body") instance=ExtResource("2_my7n2")]
+body = NodePath("../..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Body" unique_id=807052556]
 shape = SubResource("CapsuleShape3D_o5qli")
