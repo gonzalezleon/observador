@@ -6,8 +6,6 @@ extends Node
 @export var display_name: String = "Hambre"
 # Cuánto sube por segundo
 @export var increase_per_second: float = 2.0
-# Cuánto baja por segundo mientras se satisface
-@export var recovery_per_second: float = 20.0
 # A partir de qué valor el NPC va a satisfacerla
 @export var threshold: float = 60.0
 # Grupo del objeto que la satisface
@@ -22,5 +20,6 @@ var value: float = 0.0
 func _process(delta: float) -> void:
 	value = min(value + increase_per_second * delta, 100.0)
 
-func recover(delta: float) -> void:
-	value = max(value - recovery_per_second * delta, 0.0)
+# La velocidad de recuperación la decide el objeto que se usa
+func recover(delta: float, amount_per_second: float) -> void:
+	value = max(value - amount_per_second * delta, 0.0)

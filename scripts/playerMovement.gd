@@ -8,9 +8,13 @@ extends CharacterBody3D
 @export var rotation_speed: float = 12.0
 # A qué distancia (en metros) se puede usar un objeto
 @export var interaction_distance: float = 2.0
+# Con el sueño en 100 se mueve a esta fracción de su velocidad
+@export var tired_speed_factor: float = 0.5
 
 # Necesidad que está satisfaciendo (null = ninguna)
 var current_need: Need = null
+# Objeto que está usando (null = ninguno)
+var current_object: UsableObject = null
 
 @onready var camera_pivot: Node3D = $"../CameraPivot"
 @onready var model: Node3D = $Human
@@ -22,24 +26,36 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Al apretar E (una vez), intenta usar el objeto que esté cerca.
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
 		if is_on_floor():
-			current_need = find_usable_need()
+			start_using()
 
-# Devuelve la necesidad del objeto más cercano, o null si no hay ninguno al alcance
-func find_usable_need() -> Need:
-	var closest_need: Need = null
+# Ocupa el objeto libre más cercano que esté al alcance
+func start_using() -> void:
+	stop_using()
 	var closest_distance := interaction_distance
 
 	# Por cada necesidad, revisa los objetos que la satisfacen.
 	for need: Need in needs.get_children():
-		for point: Node3D in get_tree().get_nodes_in_group(need.target_group):
+		for object: UsableObject in get_tree().get_nodes_in_group(need.target_group):
 			# Distancia sobre el piso, ignorando la altura.
-			var offset := point.global_position - global_position
+			var offset := object.global_position - global_position
 			offset.y = 0.0
-			if offset.length() <= closest_distance:
-				closest_need = need
+			if object.is_free_for(self) and offset.length() <= closest_distance:
+				current_need = need
+				current_object = object
 				closest_distance = offset.length()
 
-	return closest_need
+	if current_object != null:
+		current_object.occupy(self)
+		if current_object.lie_point != null:
+			model.lie_down(current_object.lie_point)
+
+# Deja de usar el objeto y lo libera
+func stop_using() -> void:
+	if current_object != null:
+		current_object.release(self)
+	current_object = null
+	current_need = null
+	model.stand_up()
 
 func _physics_process(delta: float) -> void:
 	# Aplicar gravedad cuando el personaje está en el aire.
@@ -49,10 +65,14 @@ func _physics_process(delta: float) -> void:
 	# Saltar con barra espaciadora ("ui_accept") solo si está en el suelo.
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = jump_velocity
-		current_need = null
+		stop_using()
 
 	# Elegir velocidad base o sprint manteniendo Shift.
 	var current_speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else speed
+
+	# Agotado se mueve más lento
+	if needs.get_node("Sleep").value >= 100.0:
+		current_speed *= tired_speed_factor
 
 	# Obtener la dirección de movimiento según los controles.
 	var input_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -67,13 +87,13 @@ func _physics_process(delta: float) -> void:
 		var target_angle := atan2(-direction.x, -direction.z)
 		model.rotation.y = lerp_angle(model.rotation.y, target_angle, rotation_speed * delta)
 		# Si se mueve, deja de comer o dormir.
-		current_need = null
+		stop_using()
 
 	# Mientras usa un objeto, la necesidad baja hasta llegar a cero.
 	if current_need != null:
-		current_need.recover(delta)
+		current_need.recover(delta, current_object.recovery_per_second)
 		if current_need.value <= 0.0:
-			current_need = null
+			stop_using()
 
 	move_and_slide()
 

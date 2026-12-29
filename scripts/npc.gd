@@ -6,6 +6,18 @@ extends CharacterBody3D
 @export var gravity: float = 20.0
 # Qué tan rápido gira el modelo hacia donde camina
 @export var rotation_speed: float = 12.0
+# Cuántos metros se aleja de un objeto al terminar de usarlo
+@export var exit_distance: float = 2.0
+# A cuántos metros se da cuenta de que un objeto está ocupado
+@export var notice_distance: float = 2.0
+# Segundos que espera antes de volver a un objeto que encontró ocupado
+@export var retry_delay: float = 8.0
+# Sueño que recupera por segundo en el piso (la mitad que en la cama)
+@export var floor_recovery_per_second: float = 10.0
+# Con cuánto sueño se despierta si duerme en el piso
+@export var floor_wake_value: float = 50.0
+# No se desploma a menos de estos metros de un objeto, para no taparlo
+@export var clear_distance: float = 1.5
 # Actividades del tiempo libre
 enum Activity { WALK, REST, LOOK }
 var current_activity: Activity = Activity.REST
@@ -19,6 +31,12 @@ var random := RandomNumberGenerator.new()
 
 # Necesidad que está atendiendo (null = ninguna)
 var current_need: Need = null
+# Objeto al que va o que está usando (null = ninguno)
+var current_object: UsableObject = null
+# Objetos que encontró ocupados y cuántos segundos falta para reintentar
+var busy_memory: Dictionary = {}
+# Verdadero mientras duerme en el piso
+var sleeping_on_floor: bool = false
 
 # Referencia al nodo que calcula el camino.
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
@@ -35,36 +53,146 @@ func _ready() -> void:
 	# Cuando termina de calcular la velocidad corregida, llama a esta función.
 	navigation_agent.velocity_computed.connect(_on_velocity_computed)
 
-func go_to_need(need: Need) -> void:
-	# Busca el primer objeto del grupo que satisface la necesidad.
-	var point: Node3D = get_tree().get_first_node_in_group(need.target_group)
-	if point == null:
+# Atiende la necesidad urgente más alta que tenga un objeto para probar
+func go_to_urgent_need() -> void:
+	for need: Need in needs.get_urgent_needs():
+		var object := find_object(need.target_group)
+		if object != null:
+			current_need = need
+			current_object = object
+			navigation_agent.target_position = object.global_position
+			return
+
+# Devuelve el objeto más cercano del grupo, salteando los que recuerda ocupados.
+# No sabe si está libre: eso lo descubre al acercarse.
+func find_object(group: String) -> UsableObject:
+	var closest: UsableObject = null
+	var closest_distance := INF
+	for object: UsableObject in get_tree().get_nodes_in_group(group):
+		var distance := global_position.distance_to(object.global_position)
+		if not busy_memory.has(object) and distance < closest_distance:
+			closest = object
+			closest_distance = distance
+	return closest
+
+# Si está lo bastante cerca y lo ocupa otro, lo recuerda y desiste
+func check_if_busy() -> void:
+	if current_object == null or current_object.is_free_for(self):
 		return
 
-	current_need = need
-	navigation_agent.target_position = point.global_position
+	# Distancia sobre el piso, ignorando la altura
+	var offset := current_object.global_position - global_position
+	offset.y = 0.0
+	if offset.length() <= notice_distance:
+		busy_memory[current_object] = retry_delay
+		stop_using()
+		choose_activity()
+
+# Descuenta el tiempo de espera y olvida los que ya se cumplieron
+func update_busy_memory(delta: float) -> void:
+	for object in busy_memory.keys():
+		busy_memory[object] -= delta
+		if busy_memory[object] <= 0.0:
+			busy_memory.erase(object)
+
+# Con el sueño al máximo va a una cama y, si no tiene a cuál ir, duerme en el piso
+func check_exhaustion() -> void:
+	var sleep: Need = needs.get_node("Sleep")
+	if sleep.value < 100.0:
+		return
+	# Si está usando un objeto, primero termina
+	if current_object != null and current_object.user == self:
+		return
+	# Si ya va camino a una cama, sigue
+	if current_need == sleep:
+		return
+
+	var bed := find_object(sleep.target_group)
+	if bed != null:
+		stop_using()
+		current_need = sleep
+		current_object = bed
+		navigation_agent.target_position = bed.global_position
+	elif not is_near_object():
+		stop_using()
+		sleeping_on_floor = true
+		model.lie_down(null)
+		navigation_agent.target_position = global_position
+
+# Verdadero si está pegado a algún objeto usable
+func is_near_object() -> bool:
+	for need: Need in needs.get_children():
+		for object: UsableObject in get_tree().get_nodes_in_group(need.target_group):
+			var offset := object.global_position - global_position
+			offset.y = 0.0
+			if offset.length() < clear_distance:
+				return true
+	return false
+
+# Duerme donde está hasta recuperar lo suficiente
+func sleep_on_floor(delta: float) -> void:
+	var sleep: Need = needs.get_node("Sleep")
+	sleep.recover(delta, floor_recovery_per_second)
+	needs.action = "Durmiendo en el piso"
+	navigation_agent.avoidance_priority = 1.0
+	navigation_agent.velocity = Vector3.ZERO
+
+	if sleep.value <= floor_wake_value:
+		sleeping_on_floor = false
+		model.stand_up()
+		choose_activity()
+
+# Deja de atender la necesidad y libera el objeto
+func stop_using() -> void:
+	if current_object != null:
+		current_object.release(self)
+	current_object = null
+	current_need = null
+	model.stand_up()
+
+# Terminó de usar el objeto: lo libera y se aleja para dejar el lugar
+func finish_using() -> void:
+	var exit_point := current_object.global_position \
+			+ current_object.get_exit_direction() * exit_distance
+	stop_using()
+	current_activity = Activity.WALK
+	navigation_agent.target_position = exit_point
+	activity_time = exit_distance / movement_speed * 1.5 + 2.0
 
 func _physics_process(delta: float) -> void:
 	# Gravedad: si no estamos en el piso, caemos.
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
+	update_busy_memory(delta)
+
+	# Dormido en el piso no hace nada más
+	if sleeping_on_floor:
+		sleep_on_floor(delta)
+		return
+
+	check_if_busy()
+
 	# Si está libre y alguna necesidad es urgente, va a atenderla.
 	if current_need == null:
-		var urgent_need: Need = needs.get_most_urgent()
-		if urgent_need != null:
-			go_to_need(urgent_need)
+		go_to_urgent_need()
+
+	check_exhaustion()
+	if sleeping_on_floor:
+		return
 
 	# Velocidad que queremos tener (cero si ya llegamos).
 	var desired_velocity: Vector3 = Vector3.ZERO
 
 	if navigation_agent.is_navigation_finished():
 		if current_need != null:
-			# Está frente al objeto: se queda hasta saciarse.
-			current_need.recover(delta)
-			if current_need.value <= 0.0:
-				current_need = null
-				choose_activity()
+			# Está frente al objeto: lo ocupa y se queda hasta saciarse.
+			if current_object.occupy(self):
+				if current_object.lie_point != null:
+					model.lie_down(current_object.lie_point)
+				current_need.recover(delta, current_object.recovery_per_second)
+				if current_need.value <= 0.0:
+					finish_using()
 		else:
 			if current_activity == Activity.LOOK:
 				model.rotation.y = lerp_angle(model.rotation.y, look_angle, 3.0 * delta)

@@ -19,11 +19,11 @@ func _process(_delta: float) -> void:
 		text += "%s: %d\n" % [need.display_name, need.value]
 	needs_label.text = text
 
-# Devuelve la necesidad más alta que superó su umbral, o null si no hay ninguna
-func get_most_urgent() -> Need:
-	var most_urgent: Need = null
+# Devuelve las necesidades que superaron su umbral, de la más alta a la más baja
+func get_urgent_needs() -> Array[Need]:
+	var urgent: Array[Need] = []
 	for need: Need in get_children():
 		if need.value >= need.threshold:
-			if most_urgent == null or need.value > most_urgent.value:
-				most_urgent = need
-	return most_urgent
+			urgent.append(need)
+	urgent.sort_custom(func(a: Need, b: Need) -> bool: return a.value > b.value)
+	return urgent
