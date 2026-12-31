@@ -16,3 +16,4 @@ extends Resource
 @export var walk_weight: float = 1.0
 @export var rest_weight: float = 1.0
 @export var look_weight: float = 1.0
+@export var sit_weight: float = 1.0

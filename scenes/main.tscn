@@ -5,27 +5,16 @@
 [ext_resource type="Resource" uid="uid://dxgt0dgtst2m4" path="res://data/glutton.tres" id="3_tbgi4"]
 [ext_resource type="Resource" uid="uid://cqr4u3wnqq5lu" path="res://data/restless.tres" id="4_tefeu"]
 [ext_resource type="Resource" uid="uid://bewuuq23n3uuf" path="res://data/sleepyhead.tres" id="5_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://bex888qcjdh6m" path="res://scenes/chair.tscn" id="6_o6xl0"]
 [ext_resource type="Script" uid="uid://dfdsdpkapob14" path="res://scripts/usableObject.gd" id="6_tefeu"]
+[ext_resource type="PackedScene" uid="uid://6i725n1i6xa3" path="res://scenes/bed.tscn" id="7_85g3d"]
+[ext_resource type="PackedScene" uid="uid://ovl2j1n48gf0" path="res://scenes/couch.tscn" id="7_tipki"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_sugp2"]
-vertices = PackedVector3Array(-1, 0.75, -5.25, 0.25, 0.75, -5.5, 0.25, 0.75, -24.5, -24.5, 0.75, -24.5, -24.5, 0.75, -3.25, -1, 0.75, -3.25, 1.25, 0.75, -5.25, 24.5, 0.75, -4, 24.5, 0.75, -24.5, 1.25, 0.75, -3.75, 16, 0.75, 8.5, 16.25, 0.75, 10, 24.5, 0.75, 10, 1.25, 0.75, 5, 14.5, 0.75, 8.5, -24.5, 0.75, 3.5, -1, 0.75, 3.5, 0, 0.75, 24.5, 0, 0.75, 20, -1.25, 0.75, 19.75, -24.5, 0.75, 24.5, 0, 0.75, 18.25, 0, 0.75, 5.75, -1, 0.75, 5.5, -1.25, 0.75, 18.5, 14, 0.75, 9, 0.5, 0.75, 5.75, 1, 0.75, 18.25, 14, 0.75, 11.5, 14.5, 0.75, 11.75, 16.25, 0.75, 11.25, 15, 0.75, 11.75, 15, 0.75, 24.5, 24.5, 0.75, 24.5, 1.5, 0.75, 19.75, 1.5, 0.75, 18.5)
-polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 0, 4), PackedInt32Array(0, 5, 4), PackedInt32Array(1, 2, 6), PackedInt32Array(6, 2, 8), PackedInt32Array(6, 8, 7), PackedInt32Array(7, 9, 6), PackedInt32Array(11, 10, 12), PackedInt32Array(12, 10, 7), PackedInt32Array(14, 13, 10), PackedInt32Array(10, 13, 9), PackedInt32Array(10, 9, 7), PackedInt32Array(4, 5, 15), PackedInt32Array(15, 5, 16), PackedInt32Array(18, 17, 19), PackedInt32Array(19, 17, 20), PackedInt32Array(22, 21, 23), PackedInt32Array(23, 21, 24), PackedInt32Array(24, 19, 20), PackedInt32Array(23, 24, 16), PackedInt32Array(16, 24, 15), PackedInt32Array(15, 24, 20), PackedInt32Array(14, 25, 13), PackedInt32Array(13, 25, 26), PackedInt32Array(22, 26, 21), PackedInt32Array(21, 26, 27), PackedInt32Array(27, 26, 28), PackedInt32Array(28, 26, 25), PackedInt32Array(28, 29, 27), PackedInt32Array(30, 11, 12), PackedInt32Array(30, 12, 31), PackedInt32Array(31, 12, 32), PackedInt32Array(32, 12, 33), PackedInt32Array(18, 34, 17), PackedInt32Array(17, 34, 32), PackedInt32Array(31, 32, 29), PackedInt32Array(29, 32, 35), PackedInt32Array(35, 32, 34), PackedInt32Array(35, 27, 29)]
+vertices = PackedVector3Array(0.75, 0.75, 7, 0.25, 0.75, 6, 0, 0.75, 6, -0.5, 0.75, 7, 9, 0.75, -6.5, 9, 0.75, 6.5, 10.25, 0.75, 8.25, 10.25, 0.75, -8.25, -10.25, 0.75, -8.25, -9, 0.75, -6.5, -8.5, 0.75, -7, -9, 0.75, 6.5, -10.25, 0.75, 8.25, 8.5, 0.75, -7, -8.5, 0.75, 7, 8.5, 0.75, 7, 3.5, 0.75, -1.5, 3, 0.75, -1.75, 3, 0.75, -0.5, 3.5, 0.75, 0.25, 1, 0.75, -0.5, 0.25, 0.75, -2.75, -2.75, 0.75, -2.75, 2.5, 0.75, 0, -0.5, 0.75, 5, 1, 0.75, 5, 1, 0.75, 0.75, -4.75, 0.75, -1.25, -4.75, 0.75, 1.25, 7, 0.75, -1.5, 6.75, 0.75, -1.5, 6.75, 0.75, 0, 7, 0.75, 5, 4, 0.75, 0.75, 1, 0.75, -5, 0.5, 0.75, -5, 0.75, 0.75, -3.25, -7, 0.75, 1.5, -7, 0.75, 5, -6, 0.75, 4.25, -5.5, 0.75, 2, 3, 0.75, 0.75, 3, 0.75, 5, -3.75, 0.75, 4.25, 1.5, 0.75, 0.25, -7, 0.75, -5, -7, 0.75, -1.25, -6.5, 0.75, -1.75, -3.25, 0.75, 5, -5.25, 0.75, -1.75, -3.25, 0.75, -3.25, -3, 0.75, -5, 6, 0.75, 0.75, 3.5, 0.75, -3, 3, 0.75, -5, 6.75, 0.75, -3, 7, 0.75, -5, 4, 0.75, -3.5, 6.25, 0.75, -3.5)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(4, 7, 5), PackedInt32Array(5, 7, 6), PackedInt32Array(10, 9, 8), PackedInt32Array(11, 12, 9), PackedInt32Array(9, 12, 8), PackedInt32Array(13, 10, 7), PackedInt32Array(7, 10, 8), PackedInt32Array(12, 11, 14), PackedInt32Array(12, 14, 3), PackedInt32Array(0, 6, 3), PackedInt32Array(3, 6, 12), PackedInt32Array(7, 4, 13), PackedInt32Array(6, 0, 15), PackedInt32Array(6, 15, 5), PackedInt32Array(17, 16, 18), PackedInt32Array(18, 16, 19), PackedInt32Array(22, 21, 20), PackedInt32Array(23, 18, 19), PackedInt32Array(2, 24, 1), PackedInt32Array(1, 24, 25), PackedInt32Array(25, 24, 26), PackedInt32Array(28, 27, 22), PackedInt32Array(30, 29, 31), PackedInt32Array(31, 29, 32), PackedInt32Array(23, 19, 33), PackedInt32Array(36, 35, 34), PackedInt32Array(36, 34, 20), PackedInt32Array(20, 21, 36), PackedInt32Array(40, 39, 37), PackedInt32Array(37, 39, 38), PackedInt32Array(33, 42, 41), PackedInt32Array(40, 28, 39), PackedInt32Array(39, 28, 43), PackedInt32Array(20, 26, 22), PackedInt32Array(22, 26, 28), PackedInt32Array(28, 26, 43), PackedInt32Array(43, 26, 24), PackedInt32Array(20, 23, 44), PackedInt32Array(44, 23, 41), PackedInt32Array(41, 23, 33), PackedInt32Array(47, 46, 45), PackedInt32Array(24, 48, 43), PackedInt32Array(49, 47, 50), PackedInt32Array(50, 47, 51), PackedInt32Array(51, 47, 45), PackedInt32Array(52, 31, 32), PackedInt32Array(20, 44, 26), PackedInt32Array(22, 27, 50), PackedInt32Array(50, 27, 49), PackedInt32Array(33, 52, 42), PackedInt32Array(42, 52, 32), PackedInt32Array(16, 17, 53), PackedInt32Array(53, 17, 54), PackedInt32Array(30, 55, 29), PackedInt32Array(29, 55, 56), PackedInt32Array(58, 57, 56), PackedInt32Array(56, 57, 54), PackedInt32Array(56, 55, 58), PackedInt32Array(57, 53, 54)]
 agent_height = 2.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_sgp6g"]
-size = Vector3(50, 0.5, 50)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sgp6g"]
-size = Vector3(50, 0.5, 50)
-
-[sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
-size = Vector3(1, 10, 10)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o5qli"]
-albedo_color = Color(1, 1, 0, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_0wfyh"]
-size = Vector3(1, 10, 10)
+agent_radius = 0.75
 
 [sub_resource type="BoxMesh" id="BoxMesh_tbgi4"]
 size = Vector3(1.5, 2, 0.7)
@@ -36,84 +25,114 @@ albedo_color = Color(1, 0.45490196, 1, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_tefeu"]
 size = Vector3(1.5, 2, 0.7)
 
-[sub_resource type="BoxMesh" id="BoxMesh_0wfyh"]
-size = Vector3(1, 0.5, 2)
+[sub_resource type="BoxMesh" id="BoxMesh_sgp6g"]
+size = Vector3(22, 0.5, 18)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sugp2"]
-size = Vector3(1, 0.5, 2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_sgp6g"]
+size = Vector3(22, 0.5, 18)
 
 [node name="Main" type="Node3D" unique_id=1021247797]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1612411154]
-transform = Transform3D(1, 0, 0, 0, 0.31022584, 0.9506629, 0, -0.9506629, 0.31022584, 0, 10.773447, 0)
+transform = Transform3D(1, 0, 0, 0, 0.34202015, 0.9396926, 0, -0.9396926, 0.34202015, 0, 20, 10)
 shadow_enabled = true
+shadow_contact_shadows_blur = 2.49
 
 [node name="Player" parent="." unique_id=1001630201 instance=ExtResource("1_o5qli")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.768599, 1.25, 18.242434)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.3, 8)
 
 [node name="NPC" parent="." unique_id=485957505 instance=ExtResource("2_0wfyh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.519782, 5.420938, -7.3928137)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.3, -2)
 data = ExtResource("3_tbgi4")
 
 [node name="NPC2" parent="." unique_id=1149648519 instance=ExtResource("2_0wfyh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.140724, 5.420938, 1.3738942)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.3, 0)
 data = ExtResource("4_tefeu")
 
 [node name="NPC3" parent="." unique_id=825267358 instance=ExtResource("2_0wfyh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.401321, 5.420938, -8.008055)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, 3)
 data = ExtResource("5_o6xl0")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1211424994]
 navigation_mesh = SubResource("NavigationMesh_sugp2")
 
-[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1526493738]
+[node name="Objects" type="Node3D" parent="NavigationRegion3D" unique_id=30346882]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Floor" unique_id=316622960]
-mesh = SubResource("BoxMesh_sgp6g")
+[node name="Fridge" type="StaticBody3D" parent="NavigationRegion3D/Objects" unique_id=2034697091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 5.4)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Floor" unique_id=1549558172]
-shape = SubResource("BoxShape3D_sgp6g")
-
-[node name="Obstacle" type="RigidBody3D" parent="NavigationRegion3D" unique_id=1068802405]
-physics_interpolation_mode = 1
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, 0)
-mass = 10.0
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle" unique_id=1468167324]
-mesh = SubResource("BoxMesh_o5qli")
-surface_material_override/0 = SubResource("StandardMaterial3D_o5qli")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle" unique_id=1146638336]
-shape = SubResource("BoxShape3D_0wfyh")
-
-[node name="Fridge" type="StaticBody3D" parent="NavigationRegion3D" unique_id=2034697091]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 19.138)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Fridge" unique_id=1510281232]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=1510281232]
 mesh = SubResource("BoxMesh_tbgi4")
 surface_material_override/0 = SubResource("StandardMaterial3D_0wfyh")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Fridge" unique_id=279031399]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=279031399]
 shape = SubResource("BoxShape3D_tefeu")
 
-[node name="InteractionPoint" type="Marker3D" parent="NavigationRegion3D/Fridge" unique_id=1812469560 groups=["food"]]
+[node name="InteractionPoint" type="Marker3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=1812469560 groups=["food"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("6_tefeu")
 
-[node name="Bed" type="StaticBody3D" parent="NavigationRegion3D" unique_id=466976605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, 10)
+[node name="Bed" parent="NavigationRegion3D/Objects" unique_id=1387320873 instance=ExtResource("7_85g3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, -1.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Bed" unique_id=896784359]
-mesh = SubResource("BoxMesh_0wfyh")
-surface_material_override/0 = SubResource("StandardMaterial3D_0wfyh")
+[node name="Chair1" parent="NavigationRegion3D/Objects" unique_id=150110515 instance=ExtResource("6_o6xl0")]
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -2, 0.5, -4)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Bed" unique_id=801365963]
-shape = SubResource("BoxShape3D_sugp2")
+[node name="Chair2" parent="NavigationRegion3D/Objects" unique_id=473171167 instance=ExtResource("6_o6xl0")]
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -0.5, 0.5, -4)
 
-[node name="InteractionPoint" type="Marker3D" parent="NavigationRegion3D/Bed" unique_id=1356937565 node_paths=PackedStringArray("lie_point") groups=["sleep"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1129827)
-script = ExtResource("6_tefeu")
-lie_point = NodePath("../LiePoint")
+[node name="Couch" parent="NavigationRegion3D/Objects" unique_id=485299804 instance=ExtResource("7_tipki")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 0.5, 0)
 
-[node name="LiePoint" type="Marker3D" parent="NavigationRegion3D/Bed" unique_id=1686285284]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+[node name="Walls" type="Node3D" parent="NavigationRegion3D" unique_id=2023556165]
+
+[node name="North" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=226611927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -6)
+use_collision = true
+collision_layer = 3
+size = Vector3(16, 3, 0.25)
+
+[node name="South Left" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=2061452756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.75, 6)
+use_collision = true
+collision_layer = 3
+size = Vector3(7, 3, 0.25)
+
+[node name="South Right" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=1878721782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.75, 6)
+use_collision = true
+collision_layer = 3
+size = Vector3(7, 3, 0.25)
+
+[node name="West" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=1042445270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.75, 0)
+use_collision = true
+collision_layer = 3
+size = Vector3(0.25, 3, 12.25)
+
+[node name="East" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=1158114217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.75, 0)
+use_collision = true
+collision_layer = 3
+size = Vector3(0.25, 3, 12.25)
+
+[node name="Division A" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=1258854856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.75, -3.5)
+use_collision = true
+collision_layer = 3
+size = Vector3(0.25, 3, 5)
+
+[node name="Division B" type="CSGBox3D" parent="NavigationRegion3D/Walls" unique_id=1153642706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.75, 3.5)
+use_collision = true
+collision_layer = 3
+size = Vector3(0.25, 3, 5)
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D/Walls" unique_id=1526493738]
+collision_layer = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Walls/Floor" unique_id=316622960]
+mesh = SubResource("BoxMesh_sgp6g")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Walls/Floor" unique_id=1549558172]
+shape = SubResource("BoxShape3D_sgp6g")

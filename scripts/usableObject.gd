@@ -1,11 +1,13 @@
 class_name UsableObject
 extends Marker3D
-# Punto de uso de un objeto (cama, heladera). Lo usa uno solo a la vez.
+# Punto de uso de un objeto (cama, heladera, silla). Lo usa uno solo a la vez.
 
 # Cuánto baja la necesidad por segundo al usar este objeto
 @export var recovery_per_second: float = 20.0
-# Dónde se acuesta quien lo usa (vacío = se usa parado)
+# Dónde se acuesta quien lo usa (vacío = no se acuesta)
 @export var lie_point: Marker3D
+# Dónde se sienta quien lo usa (vacío = no se sienta)
+@export var sit_point: Marker3D
 
 # Quién lo está usando (null = libre)
 var user: Node3D = null

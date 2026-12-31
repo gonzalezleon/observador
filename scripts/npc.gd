@@ -1,5 +1,5 @@
 extends CharacterBody3D
-# El NPC recorre una lista de destinos y, si tiene una necesidad, va a satisfacerla.
+# El NPC elige qué hacer en su tiempo libre y, si tiene una necesidad, va a satisfacerla.
 # Mientras camina, esquiva a los otros NPCs.
 
 @export var movement_speed: float = 3.0
@@ -7,11 +7,13 @@ extends CharacterBody3D
 # Qué tan rápido gira el modelo hacia donde camina
 @export var rotation_speed: float = 12.0
 # Cuántos metros se aleja de un objeto al terminar de usarlo
-@export var exit_distance: float = 2.0
+@export var exit_distance: float = 3.5
 # A cuántos metros se da cuenta de que un objeto está ocupado
-@export var notice_distance: float = 2.0
+@export var notice_distance: float = 3.0
+# Capas de colisión que tapan la vista (la 2 son las paredes y el piso)
+@export_flags_3d_physics var sight_mask: int = 2
 # Segundos que espera antes de volver a un objeto que encontró ocupado
-@export var retry_delay: float = 8.0
+@export var retry_delay: float = 5.0
 # Sueño que recupera por segundo en el piso (la mitad que en la cama)
 @export var floor_recovery_per_second: float = 10.0
 # Con cuánto sueño se despierta si duerme en el piso
@@ -19,7 +21,7 @@ extends CharacterBody3D
 # No se desploma a menos de estos metros de un objeto, para no taparlo
 @export var clear_distance: float = 1.5
 # Actividades del tiempo libre
-enum Activity { WALK, REST, LOOK }
+enum Activity { WALK, REST, LOOK, SIT }
 var current_activity: Activity = Activity.REST
 # Segundos que faltan para elegir otra cosa (arranca con una pausa corta)
 var activity_time: float = 0.5
@@ -37,6 +39,8 @@ var current_object: UsableObject = null
 var busy_memory: Dictionary = {}
 # Verdadero mientras duerme en el piso
 var sleeping_on_floor: bool = false
+# Verdadero mientras está sentado
+var is_sitting: bool = false
 
 # Referencia al nodo que calcula el camino.
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
@@ -58,6 +62,8 @@ func go_to_urgent_need() -> void:
 	for need: Need in needs.get_urgent_needs():
 		var object := find_object(need.target_group)
 		if object != null:
+			# Si estaba sentado (o yendo a un asiento), primero lo suelta
+			stop_using()
 			current_need = need
 			current_object = object
 			navigation_agent.target_position = object.global_position
@@ -75,6 +81,16 @@ func find_object(group: String) -> UsableObject:
 			closest_distance = distance
 	return closest
 
+# Elige un asiento al azar, salteando los que recuerda ocupados
+func find_seat() -> UsableObject:
+	var seats: Array[UsableObject] = []
+	for seat: UsableObject in get_tree().get_nodes_in_group("seat"):
+		if not busy_memory.has(seat):
+			seats.append(seat)
+	if seats.is_empty():
+		return null
+	return seats[random.randi_range(0, seats.size() - 1)]
+
 # Si está lo bastante cerca y lo ocupa otro, lo recuerda y desiste
 func check_if_busy() -> void:
 	if current_object == null or current_object.is_free_for(self):
@@ -83,10 +99,19 @@ func check_if_busy() -> void:
 	# Distancia sobre el piso, ignorando la altura
 	var offset := current_object.global_position - global_position
 	offset.y = 0.0
-	if offset.length() <= notice_distance:
+	# Solo se entera si está cerca y no hay una pared en el medio
+	if offset.length() <= notice_distance and can_see(current_object):
 		busy_memory[current_object] = retry_delay
 		stop_using()
 		choose_activity()
+
+# Traza una línea hasta el objeto: si no choca con una pared, lo ve
+func can_see(object: Node3D) -> bool:
+	var target := object.global_position
+	# La línea va horizontal, a la altura del cuerpo
+	target.y = global_position.y
+	var query := PhysicsRayQueryParameters3D.create(global_position, target, sight_mask)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 # Descuenta el tiempo de espera y olvida los que ya se cumplieron
 func update_busy_memory(delta: float) -> void:
@@ -100,8 +125,8 @@ func check_exhaustion() -> void:
 	var sleep: Need = needs.get_node("Sleep")
 	if sleep.value < 100.0:
 		return
-	# Si está usando un objeto, primero termina
-	if current_object != null and current_object.user == self:
+	# Si está satisfaciendo otra necesidad, primero termina (de un asiento sí se levanta)
+	if current_need != null and current_object.user == self:
 		return
 	# Si ya va camino a una cama, sigue
 	if current_need == sleep:
@@ -119,7 +144,7 @@ func check_exhaustion() -> void:
 		model.lie_down(null)
 		navigation_agent.target_position = global_position
 
-# Verdadero si está pegado a algún objeto usable
+# Verdadero si está pegado a algún objeto que satisface una necesidad
 func is_near_object() -> bool:
 	for need: Need in needs.get_children():
 		for object: UsableObject in get_tree().get_nodes_in_group(need.target_group):
@@ -142,12 +167,13 @@ func sleep_on_floor(delta: float) -> void:
 		model.stand_up()
 		choose_activity()
 
-# Deja de atender la necesidad y libera el objeto
+# Deja de usar el objeto y lo libera
 func stop_using() -> void:
 	if current_object != null:
 		current_object.release(self)
 	current_object = null
 	current_need = null
+	is_sitting = false
 	model.stand_up()
 
 # Terminó de usar el objeto: lo libera y se aleja para dejar el lugar
@@ -196,7 +222,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			if current_activity == Activity.LOOK:
 				model.rotation.y = lerp_angle(model.rotation.y, look_angle, 3.0 * delta)
-				# Cuando se acaba el tiempo, elige otra cosa
+			# Llegó al asiento: lo ocupa y se queda un rato
+			if current_activity == Activity.SIT and not is_sitting \
+					and current_object != null and current_object.occupy(self):
+				is_sitting = true
+				model.sit_down(current_object.sit_point)
+				activity_time = random.randf_range(8.0, 15.0)
+			# Cuando se acaba el tiempo, elige otra cosa
 			activity_time -= delta
 			# Si era un paseo, ya llegó: elige enseguida
 			if current_activity == Activity.WALK or activity_time <= 0.0:
@@ -222,19 +254,28 @@ func _physics_process(delta: float) -> void:
 
 # Sortea una actividad según los pesos de la ficha
 func choose_activity() -> void:
-	var weights := PackedFloat32Array([1.0, 1.0, 1.0])
+	# Si venía de un asiento, se levanta y lo libera
+	stop_using()
+
+	var weights := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 	if data != null:
-		weights = PackedFloat32Array([data.walk_weight, data.rest_weight, data.look_weight])
+		weights = PackedFloat32Array(
+				[data.walk_weight, data.rest_weight, data.look_weight, data.sit_weight])
 	current_activity = random.rand_weighted(weights) as Activity
+
+	# Si quiere sentarse y no tiene a cuál ir, descansa de pie
+	if current_activity == Activity.SIT:
+		current_object = find_seat()
+		if current_object == null:
+			current_activity = Activity.REST
 
 	match current_activity:
 		Activity.WALK:
 			# Un punto al azar de la zona caminable.
-			navigation_agent.target_position = NavigationServer3D.map_get_random_point(
-					navigation_agent.get_navigation_map(), 1, false)
-			# Tiempo máximo para llegar: lo que debería tardar, más un margen
-			var distance := global_position.distance_to(navigation_agent.target_position)
-			activity_time = distance / movement_speed * 1.5 + 2.0
+			go_to_free_time_point(NavigationServer3D.map_get_random_point(
+					navigation_agent.get_navigation_map(), 1, false))
+		Activity.SIT:
+			go_to_free_time_point(current_object.global_position)
 		Activity.REST:
 			activity_time = random.randf_range(3.0, 7.0)
 			navigation_agent.target_position = global_position
@@ -242,6 +283,14 @@ func choose_activity() -> void:
 			activity_time = random.randf_range(1.5, 3.0)
 			look_angle = random.randf_range(-PI, PI)
 			navigation_agent.target_position = global_position
+
+# Camina a un punto, con un tiempo máximo para llegar
+func go_to_free_time_point(point: Vector3) -> void:
+	# Godot mide la distancia en 3D: el destino tiene que estar a la altura del cuerpo
+	point.y = global_position.y
+	navigation_agent.target_position = point
+	# Lo que debería tardar, más un margen
+	activity_time = global_position.distance_to(point) / movement_speed * 1.5 + 2.0
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	# Si ya llegamos, no dejamos que la evasión nos corra del lugar.
@@ -255,7 +304,7 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	# Girar el modelo hacia donde se está moviendo.
 	if Vector2(velocity.x, velocity.z).length() > 0.1:
 		var target_angle := atan2(-velocity.x, -velocity.z)
-		model.rotation.y = lerp_angle(model.rotation.y, 
+		model.rotation.y = lerp_angle(model.rotation.y,
 			target_angle, rotation_speed * get_physics_process_delta_time())
 
 # Copia los datos de la ficha al NPC
@@ -291,6 +340,8 @@ func update_action_text() -> void:
 				needs.action = "Descansando"
 			Activity.LOOK:
 				needs.action = "Mirando alrededor"
+			Activity.SIT:
+				needs.action = "Sentado" if is_sitting else "Yendo a sentarse"
 	elif navigation_agent.is_navigation_finished():
 		needs.action = current_need.using_text
 	else:

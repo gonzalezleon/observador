@@ -1,5 +1,5 @@
 extends CharacterBody3D
-# Mueve al jugador y le permite satisfacer sus necesidades con la tecla E.
+# Mueve al jugador y le permite usar objetos (comer, dormir, sentarse) con la tecla E.
 
 @export var speed: float = 5.0
 @export var sprint_speed: float = 9.0
@@ -36,18 +36,32 @@ func start_using() -> void:
 	# Por cada necesidad, revisa los objetos que la satisfacen.
 	for need: Need in needs.get_children():
 		for object: UsableObject in get_tree().get_nodes_in_group(need.target_group):
-			# Distancia sobre el piso, ignorando la altura.
-			var offset := object.global_position - global_position
-			offset.y = 0.0
-			if object.is_free_for(self) and offset.length() <= closest_distance:
+			var distance := get_floor_distance(object)
+			if object.is_free_for(self) and distance <= closest_distance:
 				current_need = need
 				current_object = object
-				closest_distance = offset.length()
+				closest_distance = distance
+
+	# Los asientos no satisfacen ninguna necesidad.
+	for seat: UsableObject in get_tree().get_nodes_in_group("seat"):
+		var distance := get_floor_distance(seat)
+		if seat.is_free_for(self) and distance <= closest_distance:
+			current_need = null
+			current_object = seat
+			closest_distance = distance
 
 	if current_object != null:
 		current_object.occupy(self)
 		if current_object.lie_point != null:
 			model.lie_down(current_object.lie_point)
+		elif current_object.sit_point != null:
+			model.sit_down(current_object.sit_point)
+
+# Distancia sobre el piso, ignorando la altura
+func get_floor_distance(object: Node3D) -> float:
+	var offset := object.global_position - global_position
+	offset.y = 0.0
+	return offset.length()
 
 # Deja de usar el objeto y lo libera
 func stop_using() -> void:
@@ -84,10 +98,10 @@ func _physics_process(delta: float) -> void:
 
 	# Girar el modelo hacia la dirección de movimiento.
 	if direction.length() > 0.01:
+		# Primero deja de usar el objeto (se levanta) y después gira.
+		stop_using()
 		var target_angle := atan2(-direction.x, -direction.z)
 		model.rotation.y = lerp_angle(model.rotation.y, target_angle, rotation_speed * delta)
-		# Si se mueve, deja de comer o dormir.
-		stop_using()
 
 	# Mientras usa un objeto, la necesidad baja hasta llegar a cero.
 	if current_need != null:
