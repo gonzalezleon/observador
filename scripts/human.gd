@@ -10,6 +10,9 @@ extends Node3D
 @export var jump_animation: String = "UAL1_Standard/Jump"
 @export var sleep_animation: String = "sleep/mixamo_com"
 @export var sit_animation: String = "UAL1_Standard/Sitting_Idle"
+@export var talk_animation: String = "UAL1_Standard/Idle_Talking"
+# Verdadero mientras charla
+var is_talking: bool = false
 # A partir de esta velocidad (metros por segundo) se ve corriendo
 @export var run_threshold: float = 6.0
 # Segundos que tarda en mezclar una animación con la otra
@@ -71,6 +74,8 @@ func _process(_delta: float) -> void:
 		move_to_point(sit_point)
 	elif not body.is_on_floor():
 		animation = jump_animation
+	elif is_talking and animation_player.has_animation(talk_animation):
+		animation = talk_animation
 	elif floor_speed > run_threshold:
 		animation = run_animation
 	elif floor_speed > 0.1:

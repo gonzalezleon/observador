@@ -6,7 +6,10 @@
 script = ExtResource("1_80jqv")
 display_name = "Tito"
 color = Color(0.6030779, 0.9183952, 0.6289176, 1)
-sleep_per_second = 1.0
+sleep_minutes = 12.0
 walk_weight = 8.0
 look_weight = 2.0
+talk_weight = 6.0
+accept_chance = 1.0
+talk_time = 15.0
 metadata/_custom_type_script = "uid://befwj8pgadpb5"

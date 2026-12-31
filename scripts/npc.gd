@@ -21,7 +21,7 @@ extends CharacterBody3D
 # No se desploma a menos de estos metros de un objeto, para no taparlo
 @export var clear_distance: float = 1.5
 # Actividades del tiempo libre
-enum Activity { WALK, REST, LOOK, SIT }
+enum Activity { WALK, REST, LOOK, SIT, TALK }
 var current_activity: Activity = Activity.REST
 # Segundos que faltan para elegir otra cosa (arranca con una pausa corta)
 var activity_time: float = 0.5
@@ -42,6 +42,30 @@ var sleeping_on_floor: bool = false
 # Verdadero mientras está sentado
 var is_sitting: bool = false
 
+# A cuántos metros saluda a otro
+@export var greet_distance: float = 2.5
+# Segundos que dura el saludo
+@export var greet_duration: float = 1.5
+# Segundos hasta volver a saludar al mismo
+@export var greet_cooldown: float = 60.0
+# Segundos que le quedan al saludo actual
+var greet_time: float = 0.0
+var greet_target: Node3D = null
+# A quiénes saludó hace poco
+var greeted: Dictionary = {}
+# A qué distancia se ponen a charlar
+@export var talk_distance: float = 1.8
+# Con quién quiere charlar o está charlando
+var talk_partner: Node3D = null
+var is_talking: bool = false
+var accept_chance: float = 0.7
+var talk_time: float = 8.0
+# Segundos hasta volver a buscar al mismo para charlar
+@export var talk_cooldown: float = 30.0
+var talked: Dictionary = {}
+# Lo que dice al reaccionar
+var greet_text: String = ""
+
 # Referencia al nodo que calcula el camino.
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
 # Referencia al nodo que administra las necesidades.
@@ -56,6 +80,8 @@ func _ready() -> void:
 	navigation_agent.max_speed = movement_speed
 	# Cuando termina de calcular la velocidad corregida, llama a esta función.
 	navigation_agent.velocity_computed.connect(_on_velocity_computed)
+	# Así los NPCs se pueden encontrar entre ellos
+	add_to_group("npc")
 
 # Atiende la necesidad urgente más alta que tenga un objeto para probar
 func go_to_urgent_need() -> void:
@@ -113,12 +139,12 @@ func can_see(object: Node3D) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(global_position, target, sight_mask)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
-# Descuenta el tiempo de espera y olvida los que ya se cumplieron
-func update_busy_memory(delta: float) -> void:
-	for object in busy_memory.keys():
-		busy_memory[object] -= delta
-		if busy_memory[object] <= 0.0:
-			busy_memory.erase(object)
+# Descuenta el tiempo de cada recuerdo y olvida los que ya se cumplieron
+func update_memory(memory: Dictionary, delta: float) -> void:
+	for key in memory.keys():
+		memory[key] -= delta
+		if memory[key] <= 0.0:
+			memory.erase(key)
 
 # Con el sueño al máximo va a una cama y, si no tiene a cuál ir, duerme en el piso
 func check_exhaustion() -> void:
@@ -175,6 +201,9 @@ func stop_using() -> void:
 	current_need = null
 	is_sitting = false
 	model.stand_up()
+	greet_time = 0.0
+	end_talk()
+	talk_partner = null
 
 # Terminó de usar el objeto: lo libera y se aleja para dejar el lugar
 func finish_using() -> void:
@@ -190,7 +219,24 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	update_busy_memory(delta)
+	update_memory(busy_memory, delta)
+	update_memory(greeted, delta)
+	update_memory(talked, delta)
+
+	check_exhaustion()
+	if sleeping_on_floor:
+		return
+
+	if current_need == null:
+		look_for_greeting()
+		if greet_time > 0.0:
+			greet(delta)
+			return
+		if current_need == null and talk_partner != null:
+			if is_talking:
+				talk(delta)
+				return
+			follow_partner()
 
 	# Dormido en el piso no hace nada más
 	if sleeping_on_floor:
@@ -257,16 +303,22 @@ func choose_activity() -> void:
 	# Si venía de un asiento, se levanta y lo libera
 	stop_using()
 
-	var weights := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
+	var weights := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
 	if data != null:
-		weights = PackedFloat32Array(
-				[data.walk_weight, data.rest_weight, data.look_weight, data.sit_weight])
+		weights = PackedFloat32Array([data.walk_weight, data.rest_weight,
+				data.look_weight, data.sit_weight, data.talk_weight])
 	current_activity = random.rand_weighted(weights) as Activity
 
 	# Si quiere sentarse y no tiene a cuál ir, descansa de pie
 	if current_activity == Activity.SIT:
 		current_object = find_seat()
 		if current_object == null:
+			current_activity = Activity.REST
+
+	# Si quiere charlar y no hay nadie libre, descansa
+	if current_activity == Activity.TALK:
+		talk_partner = find_partner()
+		if talk_partner == null:
 			current_activity = Activity.REST
 
 	match current_activity:
@@ -276,6 +328,8 @@ func choose_activity() -> void:
 					navigation_agent.get_navigation_map(), 1, false))
 		Activity.SIT:
 			go_to_free_time_point(current_object.global_position)
+		Activity.TALK:
+			go_to_free_time_point(talk_partner.global_position)
 		Activity.REST:
 			activity_time = random.randf_range(3.0, 7.0)
 			navigation_agent.target_position = global_position
@@ -291,6 +345,136 @@ func go_to_free_time_point(point: Vector3) -> void:
 	navigation_agent.target_position = point
 	# Lo que debería tardar, más un margen
 	activity_time = global_position.distance_to(point) / movement_speed * 1.5 + 2.0
+
+# Libre, de pie y sin otra charla
+func is_available() -> bool:
+	return current_need == null and not sleeping_on_floor \
+			and not is_sitting and not is_talking
+
+func can_greet() -> bool:
+	return is_available() and greet_time <= 0.0
+
+# Busca a alguien cerca y a la vista para saludarse
+func look_for_greeting() -> void:
+	if not can_greet():
+		return
+	for other in get_tree().get_nodes_in_group("npc"):
+		if other == self or greeted.has(other) or not other.can_greet():
+			continue
+		if global_position.distance_to(other.global_position) <= greet_distance \
+				and can_see(other):
+			start_greeting(other)
+			other.start_greeting(self)
+			return
+
+func start_greeting(other: Node3D) -> void:
+	react(other, "¡Hola!")
+	greeted[other] = greet_cooldown
+
+# Se frena un momento, mira al otro y dice algo
+func react(other: Node3D, text: String) -> void:
+	greet_target = other
+	greet_time = greet_duration
+	greet_text = text
+
+# Se frena, mira al otro y saluda
+func greet(delta: float) -> void:
+	greet_time -= delta
+	face(greet_target, delta)
+	needs.action = greet_text
+	navigation_agent.avoidance_priority = 1.0
+	navigation_agent.velocity = Vector3.ZERO
+
+# Gira el modelo para mirar a otro
+func face(target: Node3D, delta: float) -> void:
+	var direction := target.global_position - global_position
+	model.rotation.y = lerp_angle(model.rotation.y,
+			atan2(-direction.x, -direction.z), rotation_speed * delta)
+
+# Elige al azar a alguien que esté libre
+func find_partner() -> Node3D:
+	var options: Array[Node3D] = []
+	for other in get_tree().get_nodes_in_group("npc"):
+		if other != self and not talked.has(other) and other.is_available():
+			options.append(other)
+	if options.is_empty():
+		return null
+	return options[random.randi_range(0, options.size() - 1)]
+
+# Camina hacia el otro y, al llegar, empieza la charla
+func follow_partner() -> void:
+	if not talk_partner.is_available():
+		choose_activity()
+		return
+
+	var point := talk_partner.global_position
+	point.y = global_position.y
+	navigation_agent.target_position = point
+
+	if global_position.distance_to(talk_partner.global_position) <= talk_distance \
+			and can_see(talk_partner):
+		var other := talk_partner
+		if other.accepts_talk(self):
+			start_talk(other)
+			other.start_talk(self)
+		else:
+			talked[other] = talk_cooldown
+			other.talked[self] = talk_cooldown
+			choose_activity()
+			react(other, "Uh, bueno...")
+			other.react(self, "Ahora no")
+
+# Si también lo estaba buscando, acepta seguro
+func accepts_talk(other: Node3D) -> bool:
+	return talk_partner == other or random.randf() < accept_chance
+
+func start_talk(other: Node3D) -> void:
+	stop_using()
+	current_activity = Activity.TALK
+	talk_partner = other
+	is_talking = true
+	model.is_talking = true
+	# Cada uno se cansa a su tiempo
+	activity_time = talk_time * random.randf_range(0.7, 1.3)
+	greeted[other] = greet_cooldown
+	talked[other] = talk_cooldown
+	navigation_agent.target_position = global_position
+
+func talk(delta: float) -> void:
+	face(talk_partner, delta)
+	needs.action = "Charlando"
+	navigation_agent.avoidance_priority = 1.0
+	navigation_agent.velocity = Vector3.ZERO
+	activity_time -= delta
+	if activity_time <= 0.0:
+		choose_activity()
+
+# Corta la charla de los dos
+func end_talk() -> void:
+	if not is_talking:
+		return
+	is_talking = false
+	model.is_talking = false
+	var other := talk_partner
+	talk_partner = null
+	other.end_talk()
+	# Si lo dejaron con ganas de seguir, se queja
+	if other.activity_time > 2.0:
+		other.react(self, "¡Pero no terminé!")
+	# El otro elige qué hacer después
+	other.activity_time = 0.0
+
+# El jugador le quiere hablar
+func invite(player: Node3D) -> void:
+	# Si está ocupado, ni contesta
+	if not is_available():
+		return
+	if not talked.has(player) and accepts_talk(player):
+		start_talk(player)
+		player.start_talk(self)
+	else:
+		talked[player] = talk_cooldown
+		react(player, "Ahora no")
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	# Si ya llegamos, no dejamos que la evasión nos corra del lugar.
@@ -313,9 +497,11 @@ func apply_data() -> void:
 		return
 
 	movement_speed = data.movement_speed
+	accept_chance = data.accept_chance
+	talk_time = data.talk_time
 	needs.character_name = data.display_name
-	needs.get_node("Hunger").increase_per_second = data.hunger_per_second
-	needs.get_node("Sleep").increase_per_second = data.sleep_per_second
+	needs.get_node("Hunger").minutes_to_threshold = data.hunger_minutes
+	needs.get_node("Sleep").minutes_to_threshold = data.sleep_minutes
 
 	# En 3D la escala agranda o achica desde el centro del nodo.
 	# Como los pies están 1 m más abajo, se corrige la altura para que no flote.
@@ -342,6 +528,8 @@ func update_action_text() -> void:
 				needs.action = "Mirando alrededor"
 			Activity.SIT:
 				needs.action = "Sentado" if is_sitting else "Yendo a sentarse"
+			Activity.TALK:
+				needs.action = "Buscando charla"
 	elif navigation_agent.is_navigation_finished():
 		needs.action = current_need.using_text
 	else:

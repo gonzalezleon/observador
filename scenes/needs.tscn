@@ -12,6 +12,7 @@ script = ExtResource("2_enurp")
 [node name="Sleep" type="Node" parent="." unique_id=399826044]
 script = ExtResource("2_enurp")
 display_name = "Sueño"
+minutes_to_threshold = 7.0
 threshold = 80.0
 target_group = "sleep"
 going_text = "Yendo a dormir"

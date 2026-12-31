@@ -15,7 +15,11 @@ extends CharacterBody3D
 var current_need: Need = null
 # Objeto que está usando (null = ninguno)
 var current_object: UsableObject = null
-
+# Con quién está charlando
+var talk_partner: Node3D = null
+var is_talking: bool = false
+# El NPC lo consulta al cortar la charla
+var activity_time: float = 0.0
 @onready var camera_pivot: Node3D = $"../CameraPivot"
 @onready var model: Node3D = $Human
 @onready var needs: Node = $Needs
@@ -30,6 +34,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Ocupa el objeto libre más cercano que esté al alcance
 func start_using() -> void:
+	# Si está charlando, la E corta la charla
+	if is_talking:
+		stop_using()
+		return
 	stop_using()
 	var closest_distance := interaction_distance
 
@@ -56,6 +64,8 @@ func start_using() -> void:
 			model.lie_down(current_object.lie_point)
 		elif current_object.sit_point != null:
 			model.sit_down(current_object.sit_point)
+	else:
+		talk_to_nearest()
 
 # Distancia sobre el piso, ignorando la altura
 func get_floor_distance(object: Node3D) -> float:
@@ -65,6 +75,7 @@ func get_floor_distance(object: Node3D) -> float:
 
 # Deja de usar el objeto y lo libera
 func stop_using() -> void:
+	leave_talk()
 	if current_object != null:
 		current_object.release(self)
 	current_object = null
@@ -109,7 +120,52 @@ func _physics_process(delta: float) -> void:
 		if current_need.value <= 0.0:
 			stop_using()
 
+	# Mientras charla, mira al otro
+	if is_talking:
+		var to_partner := talk_partner.global_position - global_position
+		model.rotation.y = lerp_angle(model.rotation.y,
+				atan2(-to_partner.x, -to_partner.z), rotation_speed * delta)
+
 	move_and_slide()
 
 	# Informa la velocidad para que los NPCs anticipen hacia dónde va el jugador.
 	navigation_obstacle.velocity = velocity
+
+	# Le habla al NPC más cercano que esté al alcance y a la vista
+func talk_to_nearest() -> void:
+	var closest: Node3D = null
+	var closest_distance := interaction_distance
+	for npc in get_tree().get_nodes_in_group("npc"):
+		var distance := get_floor_distance(npc)
+		if distance <= closest_distance and npc.can_see(self):
+			closest = npc
+			closest_distance = distance
+	if closest != null:
+		closest.invite(self)
+
+func start_talk(other: Node3D) -> void:
+	talk_partner = other
+	is_talking = true
+	model.is_talking = true
+	needs.action = "Charlando"
+
+func end_talk() -> void:
+	if not is_talking:
+		return
+	is_talking = false
+	model.is_talking = false
+	needs.action = ""
+	var other := talk_partner
+	talk_partner = null
+	other.end_talk()
+
+# Se va por decisión propia: el otro puede quejarse
+func leave_talk() -> void:
+	if not is_talking:
+		return
+	var other := talk_partner
+	var wanted_more: bool = other.activity_time > 2.0
+	end_talk()
+	other.activity_time = 0.0
+	if wanted_more:
+		other.react(self, "¡Pero no terminé!")
