@@ -1,29 +1,20 @@
 [gd_scene format=3 uid="uid://dkqcymu3ulduo"]
 
-[ext_resource type="PackedScene" uid="uid://xoemmq87p3j4" path="res://scenes/character.tscn" id="1_o5qli"]
-[ext_resource type="PackedScene" uid="uid://d3d6x456skak8" path="res://scenes/npc.tscn" id="2_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://xoemmq87p3j4" path="res://scenes/characters/character.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://d3d6x456skak8" path="res://scenes/characters/npc.tscn" id="2_0wfyh"]
 [ext_resource type="Resource" uid="uid://dxgt0dgtst2m4" path="res://data/glutton.tres" id="3_tbgi4"]
 [ext_resource type="Resource" uid="uid://cqr4u3wnqq5lu" path="res://data/restless.tres" id="4_tefeu"]
 [ext_resource type="Resource" uid="uid://bewuuq23n3uuf" path="res://data/sleepyhead.tres" id="5_o6xl0"]
-[ext_resource type="PackedScene" uid="uid://bex888qcjdh6m" path="res://scenes/chair.tscn" id="6_o6xl0"]
-[ext_resource type="Script" uid="uid://dfdsdpkapob14" path="res://scripts/usableObject.gd" id="6_tefeu"]
-[ext_resource type="PackedScene" uid="uid://6i725n1i6xa3" path="res://scenes/bed.tscn" id="7_85g3d"]
-[ext_resource type="PackedScene" uid="uid://ovl2j1n48gf0" path="res://scenes/couch.tscn" id="7_tipki"]
+[ext_resource type="PackedScene" uid="uid://bkwxl4irpi526" path="res://scenes/furniture/fridge.tscn" id="6_85g3d"]
+[ext_resource type="PackedScene" uid="uid://bex888qcjdh6m" path="res://scenes/furniture/chair.tscn" id="6_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://6i725n1i6xa3" path="res://scenes/furniture/bed.tscn" id="7_85g3d"]
+[ext_resource type="PackedScene" uid="uid://ovl2j1n48gf0" path="res://scenes/furniture/couch.tscn" id="7_tipki"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_sugp2"]
 vertices = PackedVector3Array(0.75, 0.75, 7, 0.25, 0.75, 6, 0, 0.75, 6, -0.5, 0.75, 7, 9, 0.75, -6.5, 9, 0.75, 6.5, 10.25, 0.75, 8.25, 10.25, 0.75, -8.25, -10.25, 0.75, -8.25, -9, 0.75, -6.5, -8.5, 0.75, -7, -9, 0.75, 6.5, -10.25, 0.75, 8.25, 8.5, 0.75, -7, -8.5, 0.75, 7, 8.5, 0.75, 7, 3.5, 0.75, -1.5, 3, 0.75, -1.75, 3, 0.75, -0.5, 3.5, 0.75, 0.25, 1, 0.75, -0.5, 0.25, 0.75, -2.75, -2.75, 0.75, -2.75, 2.5, 0.75, 0, -0.5, 0.75, 5, 1, 0.75, 5, 1, 0.75, 0.75, -4.75, 0.75, -1.25, -4.75, 0.75, 1.25, 7, 0.75, -1.5, 6.75, 0.75, -1.5, 6.75, 0.75, 0, 7, 0.75, 5, 4, 0.75, 0.75, 1, 0.75, -5, 0.5, 0.75, -5, 0.75, 0.75, -3.25, -7, 0.75, 1.5, -7, 0.75, 5, -6, 0.75, 4.25, -5.5, 0.75, 2, 3, 0.75, 0.75, 3, 0.75, 5, -3.75, 0.75, 4.25, 1.5, 0.75, 0.25, -7, 0.75, -5, -7, 0.75, -1.25, -6.5, 0.75, -1.75, -3.25, 0.75, 5, -5.25, 0.75, -1.75, -3.25, 0.75, -3.25, -3, 0.75, -5, 6, 0.75, 0.75, 3.5, 0.75, -3, 3, 0.75, -5, 6.75, 0.75, -3, 7, 0.75, -5, 4, 0.75, -3.5, 6.25, 0.75, -3.5)
 polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(4, 7, 5), PackedInt32Array(5, 7, 6), PackedInt32Array(10, 9, 8), PackedInt32Array(11, 12, 9), PackedInt32Array(9, 12, 8), PackedInt32Array(13, 10, 7), PackedInt32Array(7, 10, 8), PackedInt32Array(12, 11, 14), PackedInt32Array(12, 14, 3), PackedInt32Array(0, 6, 3), PackedInt32Array(3, 6, 12), PackedInt32Array(7, 4, 13), PackedInt32Array(6, 0, 15), PackedInt32Array(6, 15, 5), PackedInt32Array(17, 16, 18), PackedInt32Array(18, 16, 19), PackedInt32Array(22, 21, 20), PackedInt32Array(23, 18, 19), PackedInt32Array(2, 24, 1), PackedInt32Array(1, 24, 25), PackedInt32Array(25, 24, 26), PackedInt32Array(28, 27, 22), PackedInt32Array(30, 29, 31), PackedInt32Array(31, 29, 32), PackedInt32Array(23, 19, 33), PackedInt32Array(36, 35, 34), PackedInt32Array(36, 34, 20), PackedInt32Array(20, 21, 36), PackedInt32Array(40, 39, 37), PackedInt32Array(37, 39, 38), PackedInt32Array(33, 42, 41), PackedInt32Array(40, 28, 39), PackedInt32Array(39, 28, 43), PackedInt32Array(20, 26, 22), PackedInt32Array(22, 26, 28), PackedInt32Array(28, 26, 43), PackedInt32Array(43, 26, 24), PackedInt32Array(20, 23, 44), PackedInt32Array(44, 23, 41), PackedInt32Array(41, 23, 33), PackedInt32Array(47, 46, 45), PackedInt32Array(24, 48, 43), PackedInt32Array(49, 47, 50), PackedInt32Array(50, 47, 51), PackedInt32Array(51, 47, 45), PackedInt32Array(52, 31, 32), PackedInt32Array(20, 44, 26), PackedInt32Array(22, 27, 50), PackedInt32Array(50, 27, 49), PackedInt32Array(33, 52, 42), PackedInt32Array(42, 52, 32), PackedInt32Array(16, 17, 53), PackedInt32Array(53, 17, 54), PackedInt32Array(30, 55, 29), PackedInt32Array(29, 55, 56), PackedInt32Array(58, 57, 56), PackedInt32Array(56, 57, 54), PackedInt32Array(56, 55, 58), PackedInt32Array(57, 53, 54)]
 agent_height = 2.0
 agent_radius = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_tbgi4"]
-size = Vector3(1.5, 2, 0.7)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wfyh"]
-albedo_color = Color(1, 0.45490196, 1, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_tefeu"]
-size = Vector3(1.5, 2, 0.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sgp6g"]
 size = Vector3(22, 0.5, 18)
@@ -58,19 +49,8 @@ navigation_mesh = SubResource("NavigationMesh_sugp2")
 
 [node name="Objects" type="Node3D" parent="NavigationRegion3D" unique_id=30346882]
 
-[node name="Fridge" type="StaticBody3D" parent="NavigationRegion3D/Objects" unique_id=2034697091]
+[node name="Fridge" parent="NavigationRegion3D/Objects" unique_id=789397356 instance=ExtResource("6_85g3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 5.4)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=1510281232]
-mesh = SubResource("BoxMesh_tbgi4")
-surface_material_override/0 = SubResource("StandardMaterial3D_0wfyh")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=279031399]
-shape = SubResource("BoxShape3D_tefeu")
-
-[node name="InteractionPoint" type="Marker3D" parent="NavigationRegion3D/Objects/Fridge" unique_id=1812469560 groups=["food"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
-script = ExtResource("6_tefeu")
 
 [node name="Bed" parent="NavigationRegion3D/Objects" unique_id=1387320873 instance=ExtResource("7_85g3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, -1.5)

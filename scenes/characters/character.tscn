@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://xoemmq87p3j4"]
 
 [ext_resource type="Script" uid="uid://bidfdgqaih2vd" path="res://scripts/playerMovement.gd" id="1_agfs1"]
-[ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/needs.tscn" id="2_lrhn5"]
-[ext_resource type="PackedScene" uid="uid://mxoxvoirnsk0" path="res://scenes/human.tscn" id="2_my7n2"]
+[ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/characters/needs.tscn" id="2_lrhn5"]
+[ext_resource type="PackedScene" uid="uid://mxoxvoirnsk0" path="res://scenes/characters/human.tscn" id="2_my7n2"]
 [ext_resource type="Script" uid="uid://bnkxtc0yc2sm0" path="res://scripts/cameraPivot.gd" id="2_rkhd4"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]

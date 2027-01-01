@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://ovl2j1n48gf0"]
+
+[ext_resource type="ArrayMesh" uid="uid://e8k1urhwfm7" path="res://assets/couch_mesh.res" id="1_fbu7v"]
+[ext_resource type="Script" uid="uid://dfdsdpkapob14" path="res://scripts/usableObject.gd" id="2_y0x0p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_choun"]
+size = Vector3(2, 0.7, 0.5)
+
+[node name="Couch" type="StaticBody3D" unique_id=485299804]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1246471324]
+mesh = ExtResource("1_fbu7v")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1763036355]
+shape = SubResource("BoxShape3D_choun")
+
+[node name="InteractionPoint" type="Marker3D" parent="." unique_id=1763992012 node_paths=PackedStringArray("sit_point") groups=["seat"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -0.95)
+script = ExtResource("2_y0x0p")
+sit_point = NodePath("../SitPoint")
+
+[node name="InteractionPoint2" type="Marker3D" parent="." unique_id=1444633000 node_paths=PackedStringArray("sit_point") groups=["seat"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, -0.95)
+script = ExtResource("2_y0x0p")
+sit_point = NodePath("../SitPoint2")
+
+[node name="SitPoint" type="Marker3D" parent="." unique_id=1754588250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.8, -0.35)
+
+[node name="SitPoint2" type="Marker3D" parent="." unique_id=1085693889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.8, -0.35)

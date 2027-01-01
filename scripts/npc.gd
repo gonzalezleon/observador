@@ -2,10 +2,17 @@ extends CharacterBody3D
 # El NPC elige qué hacer en su tiempo libre y, si tiene una necesidad, va a satisfacerla.
 # Mientras camina, esquiva a los otros NPCs.
 
+# --- Ajustes (se editan en el Inspector) ---
+# Ficha del personaje
+@export var data: NpcData
+
+@export_group("Movimiento")
 @export var movement_speed: float = 3.0
 @export var gravity: float = 20.0
 # Qué tan rápido gira el modelo hacia donde camina
 @export var rotation_speed: float = 12.0
+
+@export_group("Objetos")
 # Cuántos metros se aleja de un objeto al terminar de usarlo
 @export var exit_distance: float = 3.5
 # A cuántos metros se da cuenta de que un objeto está ocupado
@@ -14,12 +21,28 @@ extends CharacterBody3D
 @export_flags_3d_physics var sight_mask: int = 2
 # Segundos que espera antes de volver a un objeto que encontró ocupado
 @export var retry_delay: float = 5.0
+
+@export_group("Dormir en el piso")
 # Sueño que recupera por segundo en el piso (la mitad que en la cama)
 @export var floor_recovery_per_second: float = 10.0
 # Con cuánto sueño se despierta si duerme en el piso
 @export var floor_wake_value: float = 50.0
 # No se desploma a menos de estos metros de un objeto, para no taparlo
 @export var clear_distance: float = 1.5
+
+@export_group("Social")
+# A cuántos metros saluda a otro
+@export var greet_distance: float = 2.5
+# Segundos que dura el saludo
+@export var greet_duration: float = 1.5
+# Segundos hasta volver a saludar al mismo
+@export var greet_cooldown: float = 60.0
+# A qué distancia se ponen a charlar
+@export var talk_distance: float = 1.8
+# Segundos hasta volver a buscar al mismo para charlar
+@export var talk_cooldown: float = 30.0
+
+# --- Estado (cambia mientras se juega) ---
 # Actividades del tiempo libre
 enum Activity { WALK, REST, LOOK, SIT, TALK }
 var current_activity: Activity = Activity.REST
@@ -28,8 +51,6 @@ var activity_time: float = 0.5
 # Hacia dónde mira cuando está mirando alrededor
 var look_angle: float = 0.0
 var random := RandomNumberGenerator.new()
-# Ficha del personaje
-@export var data: NpcData
 
 # Necesidad que está atendiendo (null = ninguna)
 var current_need: Need = null
@@ -42,35 +63,29 @@ var sleeping_on_floor: bool = false
 # Verdadero mientras está sentado
 var is_sitting: bool = false
 
-# A cuántos metros saluda a otro
-@export var greet_distance: float = 2.5
-# Segundos que dura el saludo
-@export var greet_duration: float = 1.5
-# Segundos hasta volver a saludar al mismo
-@export var greet_cooldown: float = 60.0
 # Segundos que le quedan al saludo actual
 var greet_time: float = 0.0
 var greet_target: Node3D = null
+# Lo que dice al reaccionar
+var greet_text: String = ""
 # A quiénes saludó hace poco
 var greeted: Dictionary = {}
-# A qué distancia se ponen a charlar
-@export var talk_distance: float = 1.8
+
 # Con quién quiere charlar o está charlando
 var talk_partner: Node3D = null
 var is_talking: bool = false
+# Salen de la ficha
 var accept_chance: float = 0.7
 var talk_time: float = 8.0
-# Segundos hasta volver a buscar al mismo para charlar
-@export var talk_cooldown: float = 30.0
+# Con quiénes charló (o le dijeron que no) hace poco
 var talked: Dictionary = {}
-# Lo que dice al reaccionar
-var greet_text: String = ""
 
-# Referencia al nodo que calcula el camino.
+# --- Nodos ---
+# Calcula el camino
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
-# Referencia al nodo que administra las necesidades.
+# Administra las necesidades
 @onready var needs: Node = $Needs
-# Referencia al modelo que se ve.
+# Modelo que se ve
 @onready var model: Node3D = $Human
 
 func _ready() -> void:
@@ -185,8 +200,7 @@ func sleep_on_floor(delta: float) -> void:
 	var sleep: Need = needs.get_node("Sleep")
 	sleep.recover(delta, floor_recovery_per_second)
 	needs.action = "Durmiendo en el piso"
-	navigation_agent.avoidance_priority = 1.0
-	navigation_agent.velocity = Vector3.ZERO
+	stand_still()
 
 	if sleep.value <= floor_wake_value:
 		sleeping_on_floor = false
@@ -223,6 +237,11 @@ func _physics_process(delta: float) -> void:
 	update_memory(greeted, delta)
 	update_memory(talked, delta)
 
+	# Dormido en el piso no hace nada más
+	if sleeping_on_floor:
+		sleep_on_floor(delta)
+		return
+
 	check_exhaustion()
 	if sleeping_on_floor:
 		return
@@ -237,11 +256,6 @@ func _physics_process(delta: float) -> void:
 				talk(delta)
 				return
 			follow_partner()
-
-	# Dormido en el piso no hace nada más
-	if sleeping_on_floor:
-		sleep_on_floor(delta)
-		return
 
 	check_if_busy()
 
@@ -475,6 +489,11 @@ func invite(player: Node3D) -> void:
 	else:
 		talked[player] = talk_cooldown
 		react(player, "Ahora no")
+	
+# Se queda quieto, con prioridad para que los demás lo rodeen
+func stand_still() -> void:
+	navigation_agent.avoidance_priority = 1.0
+	navigation_agent.velocity = Vector3.ZERO
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	# Si ya llegamos, no dejamos que la evasión nos corra del lugar.

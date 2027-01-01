@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bkwxl4irpi526"]
+
+[ext_resource type="Script" uid="uid://dfdsdpkapob14" path="res://scripts/usableObject.gd" id="1_ipvyg"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tbgi4"]
+size = Vector3(1.5, 2, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wfyh"]
+albedo_color = Color(1, 0.45490196, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tefeu"]
+size = Vector3(1.5, 2, 0.7)
+
+[node name="Fridge" type="StaticBody3D" unique_id=789397356]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1759693559]
+mesh = SubResource("BoxMesh_tbgi4")
+surface_material_override/0 = SubResource("StandardMaterial3D_0wfyh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1773476973]
+shape = SubResource("BoxShape3D_tefeu")
+
+[node name="InteractionPoint" type="Marker3D" parent="." unique_id=704206577 groups=["food"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+script = ExtResource("1_ipvyg")
