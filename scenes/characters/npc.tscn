@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b6h1j22bjgfbp" path="res://scripts/npc.gd" id="1_nh2m4"]
 [ext_resource type="PackedScene" uid="uid://bkpuis1ke1u6n" path="res://scenes/characters/needs.tscn" id="2_abqhh"]
+[ext_resource type="Script" uid="uid://dw5gldr1pldfe" path="res://scripts/npcSocial.gd" id="3_01k3j"]
 [ext_resource type="PackedScene" uid="uid://mxoxvoirnsk0" path="res://scenes/characters/human.tscn" id="3_rv78h"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5qli"]
@@ -18,6 +19,9 @@ avoidance_enabled = true
 radius = 0.7
 
 [node name="Needs" parent="." unique_id=1689569775 instance=ExtResource("2_abqhh")]
+
+[node name="Social" type="Node" parent="." unique_id=1313818552]
+script = ExtResource("3_01k3j")
 
 [node name="NeedsLabel" type="Label3D" parent="." unique_id=791292166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
