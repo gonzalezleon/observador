@@ -218,6 +218,10 @@ func _physics_process(delta: float) -> void:
 	if sleeping_on_floor:
 		return
 
+	# Si está charlando y algo urge, deja la charla para ir a atenderlo
+	if current_need == null and social.is_talking:
+		go_to_urgent_need()
+
 	if current_need == null and social.process(delta):
 		return
 
@@ -327,7 +331,7 @@ func go_to_free_time_point(point: Vector3) -> void:
 # Libre, de pie y sin otra charla
 func is_available() -> bool:
 	return current_need == null and not sleeping_on_floor \
-			and not is_sitting and not not social.is_talking
+			and not is_sitting and not social.is_talking
 
 # El jugador y los otros NPCs llaman a estas tres; el trabajo lo hace Social
 func invite(player: Node3D) -> void:
