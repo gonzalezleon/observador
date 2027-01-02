@@ -6,6 +6,8 @@ extends Node3D
 @export var shoulder_offset: Vector3 = Vector3(0.7, 0.2, 0.0) # Hombro derecho
 @export var distance: float = 2 # Distancia de la cámara
 @export var first_person_offset: Vector3 = Vector3(0.0, 0.6, 0) # Altura de los ojos
+# Sentado o acostado: cuánto más arriba del hueso de la cabeza están los ojos
+@export var head_offset: Vector3 = Vector3(0.0, 0.1, 0.0)
 @export var min_pitch_deg: float = -60.0
 @export var max_pitch_deg: float = 30.0
 
@@ -24,6 +26,9 @@ func _process(_delta: float) -> void:
 	if target:
 		var active_offset := first_person_offset if is_first_person else offset
 		global_position = target.global_position + active_offset
+		# En primera persona, sentado o acostado, sigue a la cabeza
+		if is_first_person and player_model.is_posed():
+			global_position = player_model.get_head_position() + head_offset
 
 	if not is_first_person and spring_arm:
 		spring_arm.position = shoulder_offset

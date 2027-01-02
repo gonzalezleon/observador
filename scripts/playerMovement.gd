@@ -126,7 +126,11 @@ func _physics_process(delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y,
 				atan2(-to_partner.x, -to_partner.z), rotation_speed * delta)
 
-	move_and_slide()
+	# Sentado o acostado no se mueve por física (sin colisión se caería)
+	if model.is_posed():
+		velocity = Vector3.ZERO
+	else:
+		move_and_slide()
 
 	# Informa la velocidad para que los NPCs anticipen hacia dónde va el jugador.
 	navigation_obstacle.velocity = velocity

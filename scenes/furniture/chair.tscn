@@ -17,7 +17,7 @@ mesh = ExtResource("1_b53fd")
 shape = SubResource("BoxShape3D_85g3d")
 
 [node name="InteractionPoint" type="Marker3D" parent="." unique_id=1846585712 node_paths=PackedStringArray("sit_point") groups=["seat"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.7)
 script = ExtResource("2_hxd06")
 sit_point = NodePath("../SitPoint")
 

@@ -30,8 +30,14 @@ var is_sitting: bool = false
 var sit_point: Node3D = null
 # Cómo estaba el modelo antes de acostarse o sentarse, para volver igual
 var standing_transform: Transform3D
+# Dónde estaba parado el personaje, para volver ahí
+var standing_position: Vector3
 
 @onready var animation_player: AnimationPlayer = $Superhero_Male_FullBody/AnimationPlayer
+# La cápsula que choca (se apaga al sentarse o acostarse)
+@onready var collision_shape: CollisionShape3D = body.get_node("CollisionShape3D")
+# Los "huesos" del modelo, para saber dónde está la cabeza
+@onready var skeleton: Skeleton3D = $Superhero_Male_FullBody/Armature/GeneralSkeleton
 
 # Acuesta el modelo. El cuerpo que choca y camina no se mueve
 func lie_down(point: Node3D) -> void:
@@ -45,17 +51,30 @@ func sit_down(point: Node3D) -> void:
 	is_sitting = true
 	sit_point = point
 
-# Guarda la postura de pie, solo si todavía está de pie
+# Guarda cómo y dónde estaba de pie, y apaga la colisión
 func save_standing_transform() -> void:
-	if not is_lying and not is_sitting:
+	if not is_posed():
 		standing_transform = transform
+		standing_position = body.global_position
+		collision_shape.disabled = true
 
-# Devuelve el modelo a como estaba
+# Devuelve el personaje a donde estaba
 func stand_up() -> void:
-	if is_lying or is_sitting:
+	if is_posed():
 		is_lying = false
 		is_sitting = false
 		transform = standing_transform
+		body.global_position = standing_position
+		collision_shape.disabled = false
+
+# Verdadero si está sentado o acostado
+func is_posed() -> bool:
+	return is_lying or is_sitting
+
+# Posición de la cabeza en el mundo
+func get_head_position() -> Vector3:
+	var bone := skeleton.find_bone("Head")
+	return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
 
 func _process(_delta: float) -> void:
 	if body == null:
@@ -90,10 +109,9 @@ func update_lying_position() -> void:
 	if lie_point != null:
 		move_to_point(lie_point)
 	else:
-		position.y = standing_transform.origin.y + floor_lie_height
+		body.global_position.y = standing_position.y + floor_lie_height
 
-# Lleva el modelo a un punto y lo orienta igual que ese punto
+# Lleva al personaje a un punto y orienta el modelo igual que ese punto
 func move_to_point(point: Node3D) -> void:
-	# La altura original compensa a los personajes más altos o más bajos
-	global_position = point.global_position + Vector3.UP * standing_transform.origin.y
+	body.global_position = point.global_position
 	global_rotation.y = point.global_rotation.y

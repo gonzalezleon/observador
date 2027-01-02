@@ -238,7 +238,7 @@ func _physics_process(delta: float) -> void:
 	# Velocidad que queremos tener (cero si ya llegamos).
 	var desired_velocity: Vector3 = Vector3.ZERO
 
-	if navigation_agent.is_navigation_finished():
+	if has_arrived():
 		if current_need != null:
 			# Está frente al objeto: lo ocupa y se queda hasta saciarse.
 			if current_object.occupy(self):
@@ -348,7 +348,16 @@ func stand_still() -> void:
 	navigation_agent.avoidance_priority = 1.0
 	navigation_agent.velocity = Vector3.ZERO
 
+# Sentado o acostado cuenta como "llegó", aunque se haya movido del destino
+func has_arrived() -> bool:
+	return model.is_posed() or navigation_agent.is_navigation_finished()
+
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	# Sentado o acostado no se mueve por física
+	if model.is_posed():
+		velocity = Vector3.ZERO
+		return
+
 	# Si ya llegamos, no dejamos que la evasión nos corra del lugar.
 	if navigation_agent.is_navigation_finished():
 		safe_velocity = Vector3.ZERO
@@ -402,7 +411,7 @@ func update_action_text() -> void:
 				needs.action = "Sentado" if is_sitting else "Yendo a sentarse"
 			Activity.TALK:
 				needs.action = "Buscando charla"
-	elif navigation_agent.is_navigation_finished():
+	elif has_arrived():
 		needs.action = current_need.using_text
 	else:
 		needs.action = current_need.going_text
